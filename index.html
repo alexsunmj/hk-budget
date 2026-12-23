@@ -1,0 +1,3470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="深港双币预算与记账工具：发薪三账户分配（家用含人情、储蓄备税含医疗、个人留用），支持深港通勤、个人零花与旅游月留基金。" />
+  <meta name="theme-color" content="#0D9488" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="深港账本" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230D9488'/%3E%3Crect x='36' y='52' width='120' height='88' rx='16' fill='none' stroke='%23FFFFFF' stroke-width='10'/%3E%3Cpath d='M36 82h120' stroke='%23FFFFFF' stroke-width='10'/%3E%3Ccircle cx='128' cy='112' r='8' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <title>深港账本 · 双币预算与记账</title>
+  <style>
+    /* Theme tokens scoped on body.app-body */
+    body.app-body {
+      --bg-page: #F6F8FA;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-input: #F8FAFC;
+      --border-light: #E5E9F0;
+      --border-focus: #0D9488;
+      --text-main: #0F172A;
+      --text-sub: #475569;
+      --text-muted: #94A3B8;
+      --accent: #0D9488;
+      --accent-hover: #0F766E;
+      --accent-soft: #F0FDFA;
+      --accent-border: #CCFBF1;
+      --ok: #10B981;
+      --ok-soft: #ECFDF5;
+      --warn: #D97706;
+      --warn-bar: #F59E0B;
+      --warn-soft: #FFFBEB;
+      --danger: #EF4444;
+      --danger-soft: #FEF2F2;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      box-sizing: border-box;
+    }
+
+    body.app-body *,
+    body.app-body *::before,
+    body.app-body *::after {
+      box-sizing: border-box;
+    }
+
+    /* Resets wrapped in :where() => zero specificity, so .btn-primary / .fab-btn etc. always win */
+    :where(body.app-body) :where(input, button, select, textarea) {
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    :where(body.app-body) :where(button) {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      padding: 0;
+      outline: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    :where(body.app-body) :where(button):active {
+      transform: scale(0.98);
+    }
+
+    :where(body.app-body) :where(button):focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 14px 16px 96px;
+    }
+
+    /* Top Header */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background-color: var(--accent);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .month-switcher {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 999px;
+      padding: 3px 6px;
+      gap: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .month-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-sub);
+    }
+
+    .month-btn:hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .month-label {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 0 4px;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .rate-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-hover);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .rate-pill:hover {
+      background-color: #CCFBF1;
+    }
+
+    /* Segmented Navigation */
+    .nav-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background-color: #EAEFF5;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    .nav-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .nav-tab svg {
+      flex-shrink: 0;
+    }
+
+    .nav-tab.active {
+      background-color: var(--bg-card);
+      color: var(--accent-hover);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Cards & Utilities */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-teal {
+      background-color: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+
+    .badge-ok {
+      background-color: var(--ok-soft);
+      color: #047857;
+    }
+
+    .badge-warn {
+      background-color: var(--warn-soft);
+      color: #B45309;
+    }
+
+    .badge-danger {
+      background-color: var(--danger-soft);
+      color: #B91C1C;
+    }
+
+    .badge-neutral {
+      background-color: var(--bg-subtle);
+      color: var(--text-sub);
+    }
+
+    /* Hero Summary Card */
+    .hero-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 12px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hero-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .hero-amount {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    .hero-amount.over {
+      color: var(--danger);
+    }
+
+    .hero-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+
+    .hero-stats {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .hero-stat-line {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 3px;
+      white-space: nowrap;
+    }
+
+    .hero-stat-val {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .hero-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background-color: var(--accent);
+      color: #FFFFFF !important;
+      font-weight: 700;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      box-shadow: 0 3px 10px rgba(13, 148, 136, 0.28);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-soft {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background-color: #E6FAF7;
+      border: 1.5px solid #99F6E4;
+      color: var(--accent-hover) !important;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+    }
+
+    .btn-soft:hover {
+      background-color: #CCFBF1;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-light);
+      color: var(--text-sub) !important;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+    }
+
+    .btn-outline:hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-main) !important;
+    }
+
+    .btn-danger-soft {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background-color: var(--danger-soft);
+      color: #B91C1C !important;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background-color: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background-color: var(--accent);
+      transition: width 0.3s ease, background-color 0.2s ease;
+    }
+
+    .progress-fill.ok { background-color: var(--ok); }
+    .progress-fill.warn { background-color: var(--warn-bar); }
+    .progress-fill.danger { background-color: var(--danger); }
+
+    .pool-amounts {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pool-remain {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .pool-remain.over {
+      color: var(--danger);
+    }
+
+    .pool-budget {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .pool-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    /* HSR 20-ride meter */
+    .hsr-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-light);
+    }
+
+    .hsr-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .hsr-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hsr-ticks {
+      display: grid;
+      grid-template-columns: repeat(20, 1fr);
+      gap: 3px;
+      margin-bottom: 10px;
+    }
+
+    .hsr-tick {
+      height: 8px;
+      border-radius: 3px;
+      background-color: #E2E8F0;
+      transition: background-color 0.2s ease;
+    }
+
+    .hsr-tick.filled {
+      background-color: var(--accent);
+    }
+
+    .hsr-tick.filled.low {
+      background-color: var(--warn-bar);
+    }
+
+    .hsr-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background-color: var(--bg-subtle);
+      color: var(--text-sub);
+      border: 1px solid transparent;
+    }
+
+    .chip-btn:hover {
+      background-color: #E2E8F0;
+      color: var(--text-main);
+    }
+
+    .chip-btn.accent {
+      background-color: var(--accent-soft);
+      color: var(--accent-hover);
+      border-color: var(--accent-border);
+    }
+
+    /* Sample / Empty Banner */
+    .sample-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: var(--warn-soft);
+      border: 1px solid #FDE68A;
+      color: #92400E;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--text-sub);
+    }
+
+    .empty-state p {
+      margin: 0 0 12px;
+      font-size: 13px;
+    }
+
+    /* Transaction List */
+    .tx-date-group {
+      margin-bottom: 14px;
+    }
+
+    .tx-date-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      padding: 4px 2px 6px;
+    }
+
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+    }
+
+    .tx-item.compact {
+      border: none;
+      background-color: var(--bg-input);
+      padding: 9px 11px;
+    }
+
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tx-cat-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .cat-dining { background-color: #FEF3C7; color: #B45309; }
+    .cat-commute { background-color: #E0F2FE; color: #0369A1; }
+    .cat-flex { background-color: #F0FDFA; color: #0F766E; }
+    .cat-medical { background-color: #ECFEFF; color: #0E7490; }
+    .cat-social { background-color: #FFF1F2; color: #BE123C; }
+    .cat-clothing { background-color: #EEF2FF; color: #4338CA; }
+    .cat-travel { background-color: #ECFDF5; color: #047857; }
+    .cat-extra { background-color: #FCE7F3; color: #BE185D; }
+
+    .tx-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tx-note {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tx-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tx-right {
+      text-align: right;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tx-amount-main {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .tx-amount-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .tx-del-btn {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 5px 8px;
+      border-radius: 6px;
+    }
+
+    .tx-del-btn:hover {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .tx-del-btn.confirming {
+      background-color: var(--danger);
+      color: #FFFFFF;
+    }
+
+    /* Filter Pills */
+    .filter-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+    }
+
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-light);
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .filter-pill.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mini-stat {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .mini-stat-label {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 2px;
+    }
+
+    .mini-stat-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Payday & Vaults */
+    .help-box {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-sub);
+      background-color: #F0F9FF;
+      border: 1px solid #E0F2FE;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+    }
+
+    .help-box strong {
+      color: var(--text-main);
+    }
+
+    .alloc-bar {
+      display: flex;
+      height: 18px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0 14px;
+      background-color: var(--bg-subtle);
+    }
+
+    .alloc-seg {
+      height: 100%;
+    }
+
+    .alloc-group-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 12px 0 6px;
+    }
+
+    .alloc-group-title .num {
+      font-size: 14px;
+    }
+
+    .alloc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border-light);
+    }
+
+    .alloc-row:last-child {
+      border-bottom: none;
+    }
+
+    .alloc-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .alloc-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    .alloc-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .alloc-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .alloc-amt {
+      text-align: right;
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .alloc-pct {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .save-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .save-summary-tile {
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .save-summary-tile .lbl {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .save-summary-tile .val {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .check-group-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin: 10px 0 2px;
+    }
+
+    .alloc-net-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .alloc-net-row strong {
+      font-size: 15px;
+      color: var(--text-main);
+    }
+
+    .alloc-tip {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-light);
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    .deficit-banner {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--danger-soft);
+      border: 1px solid #FECACA;
+      color: #B91C1C;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .equation-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-sub);
+      background-color: var(--bg-input);
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+    }
+
+    .bonus-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .switch-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-hover);
+      cursor: pointer;
+    }
+
+    .switch-input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      background-color: var(--bg-card);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+    }
+
+    .check-item.checked {
+      background-color: #F8FAFC;
+      border-color: #CBD5E1;
+    }
+
+    .check-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .check-box {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid #CBD5E1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background-color: #FFFFFF;
+      color: #FFFFFF;
+    }
+
+    .check-item.checked .check-box {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .check-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .check-item.checked .check-title {
+      color: var(--text-sub);
+      text-decoration: line-through;
+    }
+
+    .check-desc {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .check-amount {
+      text-align: right;
+      flex-shrink: 0;
+      font-weight: 700;
+      color: var(--text-main);
+      font-size: 14px;
+    }
+
+    .vault-card {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-light);
+      margin-bottom: 10px;
+    }
+
+    .vault-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .vault-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .vault-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .vault-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent-hover);
+    }
+
+    .vault-edit-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-light);
+    }
+
+    /* Special Control Pools (2x2 Grid) */
+    .special-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 380px) {
+      .special-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .special-tile {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .special-tile.over {
+      background-color: var(--danger-soft);
+      border-color: #FECACA;
+    }
+
+    .special-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .special-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .special-plus-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-light);
+      color: var(--accent-hover);
+    }
+
+    .special-plus-btn:hover {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .special-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    .special-val.over {
+      color: var(--danger);
+    }
+
+    .special-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.4;
+    }
+
+    /* Forms & Settings */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 440px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .summary-strip {
+        grid-template-columns: 1fr 1fr;
+      }
+      .hero-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .input-box {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .input-box:focus {
+      border-color: var(--border-focus);
+      background-color: #FFFFFF;
+    }
+
+    .input-inline {
+      width: 110px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-light);
+      background-color: #FFFFFF;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .textarea-box {
+      width: 100%;
+      min-height: 90px;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      font-size: 12px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Floating Action Bar */
+    .fab-wrap {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 568px;
+      pointer-events: none;
+      display: flex;
+      justify-content: flex-end;
+      z-index: 40;
+    }
+
+    .fab-btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background-color: var(--accent);
+      color: #FFFFFF !important;
+      padding: 13px 20px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(13, 148, 136, 0.38);
+    }
+
+    .fab-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    /* Modal Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--bg-card);
+      border-radius: 20px;
+      padding: 18px 18px 20px;
+      box-shadow: var(--shadow-md);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text-main);
+    }
+
+    .icon-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-subtle);
+      color: var(--text-sub);
+    }
+
+    .currency-amount-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+      align-items: stretch;
+      margin-bottom: 6px;
+    }
+
+    .seg-toggle {
+      display: inline-flex;
+      background-color: var(--bg-subtle);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .seg-btn.active {
+      background-color: var(--bg-card);
+      color: var(--accent-hover);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .amount-input-lg {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-light);
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      font-size: 22px;
+      font-weight: 800;
+      outline: none;
+    }
+
+    .amount-input-lg:focus {
+      border-color: var(--accent);
+      background-color: #FFFFFF;
+    }
+
+    .conv-hint {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-hover);
+      margin-bottom: 12px;
+      min-height: 18px;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cat-btn {
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background-color: var(--bg-card);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      text-align: center;
+    }
+
+    .cat-btn.active {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-hover);
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .quick-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background-color: var(--bg-subtle);
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .quick-chip:hover {
+      background-color: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+
+    .modal-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      width: calc(100% - 32px);
+      max-width: 460px;
+      pointer-events: none;
+      display: flex;
+      justify-content: center;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background-color: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-md);
+      width: 100%;
+    }
+
+    .toast.show {
+      display: flex;
+    }
+
+    .toast-undo {
+      color: #5EEAD4 !important;
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+      padding: 2px 6px;
+    }
+
+    .divider {
+      height: 1px;
+      background-color: var(--border-light);
+      margin: 12px 0;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="app-body">
+  <div id="toastWrap" class="toast-wrap" aria-live="polite">
+    <div id="toast" class="toast">
+      <span id="toastMsg"></span>
+      <button id="toastUndoBtn" type="button" class="toast-undo hidden">撤销</button>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand-block">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="3"></rect>
+            <path d="M2 10h20"></path>
+            <path d="M16 14h2"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">深港账本</h1>
+          <div class="brand-sub">HKD / RMB 双币预算与记账</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="month-switcher" aria-label="月份切换">
+          <button id="prevMonthBtn" type="button" class="month-btn" title="上个月" aria-label="上个月">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <span id="monthLabel" class="month-label num">2026年12月</span>
+          <button id="nextMonthBtn" type="button" class="month-btn" title="下个月" aria-label="下个月">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+        <button id="ratePillBtn" type="button" class="rate-pill num" title="点击调整汇率">
+          <span>1 HKD = 0.85 RMB</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-bar" aria-label="主导航">
+      <button type="button" class="nav-tab active" data-tab="dashboard">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+        <span>看板</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="ledger">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+        <span>流水</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="payday">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"></path><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+        <span>工资分配</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="settings">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        <span>设置</span>
+      </button>
+    </nav>
+
+    <!-- Tab Panels -->
+    <main id="mainContent">
+      <section id="tab-dashboard"></section>
+      <section id="tab-ledger" class="hidden"></section>
+      <section id="tab-payday" class="hidden"></section>
+      <section id="tab-settings" class="hidden"></section>
+    </main>
+  </div>
+
+  <!-- Floating Add Button -->
+  <div id="fabWrap" class="fab-wrap">
+    <button id="openAddModalBtn" type="button" class="fab-btn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      <span>记一笔</span>
+    </button>
+  </div>
+
+  <!-- Quick Entry Modal -->
+  <div id="entryModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="entryModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="entryModalTitle" class="modal-title">记一笔消费</h2>
+        <button id="closeEntryModalBtn" type="button" class="icon-close" aria-label="关闭">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <form id="entryForm">
+        <div class="currency-amount-row">
+          <div class="seg-toggle" role="group" aria-label="币种切换">
+            <button type="button" class="seg-btn active" data-currency="HKD">HKD $</button>
+            <button type="button" class="seg-btn" data-currency="RMB">RMB ¥</button>
+          </div>
+          <input id="entryAmount" type="number" step="0.01" min="0.01" inputmode="decimal" class="amount-input-lg num" placeholder="0.00" required />
+        </div>
+        <div id="entryConvHint" class="conv-hint num">输入金额实时折算</div>
+
+        <div class="field-label" style="margin-bottom:6px;">选择分类</div>
+        <div class="cat-grid" id="entryCatGrid">
+          <button type="button" class="cat-btn active" data-cat="flex">个人零花</button>
+          <button type="button" class="cat-btn" data-cat="commute">通勤</button>
+          <button type="button" class="cat-btn" data-cat="travel">旅游</button>
+          <button type="button" class="cat-btn" data-cat="extra">医疗/储蓄</button>
+        </div>
+
+        <div id="entryPayerWrap" class="field-label hidden" style="margin-bottom:6px;">
+          <span>谁付的 / 哪一顿</span>
+          <span class="seg-toggle" style="padding:2px;">
+            <button type="button" class="seg-btn active" data-payer="me" style="padding:3px 10px; font-size:12px;">我</button>
+            <button type="button" class="seg-btn" data-payer="gf" style="padding:3px 10px; font-size:12px;">共同/伴侣</button>
+          </span>
+        </div>
+
+        <div id="entryQuickChips" class="quick-chips"></div>
+
+        <div class="modal-row-2">
+          <div class="field">
+            <label class="field-label" for="entryNote">备注</label>
+            <input id="entryNote" type="text" class="input-box" placeholder="如：买衣服 / 咖啡 / 晚间通勤" maxlength="40" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="entryDate">日期</label>
+            <input id="entryDate" type="date" class="input-box num" required />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" style="width:100%; padding:13px;">保存这一笔</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Backup Text Modal (Iframe-Safe Fallback) -->
+  <div id="backupTextModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="backupModalTitle" class="modal-title">备份内容文本</h2>
+        <button id="closeBackupModalBtn" type="button" class="icon-close" aria-label="关闭">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <p style="margin:0 0 8px; font-size:12px; color:#475569;">可以复制下方文本保存为文件，用于在其他手机或浏览器中恢复。</p>
+      <textarea id="backupTextarea" class="textarea-box" readonly></textarea>
+      <div class="btn-row" style="margin-top:10px;">
+        <button id="copyBackupModalBtn" type="button" class="btn-primary" style="flex:1;">复制到剪贴板</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'sz_hk_budget_v1';
+
+      function getCurrentMonthKey() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, '0');
+        return y + '-' + m;
+      }
+
+      function getTodayStr() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, '0');
+        var d = String(now.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function createDefaultState() {
+        return {
+          version: 6,
+          config: {
+            exchangeRate: 0.85,
+            grossSalaryHKD: 0,
+            mpfRatePercent: 5,
+            quarterlyBonusHKD: 0,
+            gfTransferHKD: 0,
+            householdLabel: '家用/共同账户',
+            budgetsHKD: {
+              commute: 0,
+              flex: 0
+            },
+            specialBudgetsHKD: {
+              travel: 0
+            },
+            specialCarryMode: 'rollover',
+            startMonth: getCurrentMonthKey(),
+            commuteConfig: {
+              hsrPackPriceRMB: 0,
+              hsrPackRides: 20,
+              eveningTransitHKD: 0,
+              hsrRemainingRides: 0
+            },
+            allocationsHKD: {
+              emergencyFund: 0,
+              taxReserve: 0
+            }
+          },
+          vaults: {
+            emergency: { targetHKD: 0, initialHKD: 0 },
+            tax: { targetHKD: 0, initialHKD: 0 },
+            longTerm: { initialHKD: 0 },
+            annualWish: { initialHKD: 0 }
+          },
+          monthlyPayday: {},
+          transactions: []
+        };
+      }
+
+      // Safe storage adapter with in-memory fallback
+      var memoryFallback = null;
+      function loadState() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            var normalized = normalizeState(parsed);
+            if ((Number(parsed && parsed.version) || 1) < 6) {
+              saveState(normalized);
+            }
+            return normalized;
+          }
+        } catch (e) {
+          if (memoryFallback) return normalizeState(memoryFallback);
+        }
+        return createDefaultState();
+      }
+
+      function saveState(st) {
+        memoryFallback = st;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+        } catch (e) {
+          // Ignore storage quota / sandbox block silently
+        }
+      }
+
+      function normalizeState(raw) {
+        var def = createDefaultState();
+        if (!raw || typeof raw !== 'object') return def;
+        var cfg = raw.config || {};
+        var bg = cfg.budgetsHKD || {};
+        var sb = cfg.specialBudgetsHKD || {};
+        var cc = cfg.commuteConfig || {};
+        var al = cfg.allocationsHKD || {};
+        var vl = raw.vaults || {};
+
+        return {
+          version: 6,
+          config: {
+            exchangeRate: numOr(cfg.exchangeRate, def.config.exchangeRate, 0.01),
+            grossSalaryHKD: numOr(cfg.grossSalaryHKD, def.config.grossSalaryHKD, 0),
+            mpfRatePercent: numOr(cfg.mpfRatePercent, def.config.mpfRatePercent, 0),
+            quarterlyBonusHKD: numOr(cfg.quarterlyBonusHKD, def.config.quarterlyBonusHKD, 0),
+            gfTransferHKD: numOr(cfg.gfTransferHKD, def.config.gfTransferHKD, 0),
+            householdLabel: (typeof cfg.householdLabel === 'string' && cfg.householdLabel.trim())
+              ? cfg.householdLabel.trim().slice(0, 24)
+              : def.config.householdLabel,
+            budgetsHKD: {
+              commute: numOr(bg.commute, def.config.budgetsHKD.commute, 0),
+              flex: numOr(bg.flex, def.config.budgetsHKD.flex, 0)
+            },
+            specialBudgetsHKD: {
+              travel: numOr(sb.travel, def.config.specialBudgetsHKD.travel, 0)
+            },
+            specialCarryMode: cfg.specialCarryMode === 'deficit_only' ? 'deficit_only' : 'rollover',
+            startMonth: (typeof cfg.startMonth === 'string' && /^\d{4}-\d{2}$/.test(cfg.startMonth)) ? cfg.startMonth : def.config.startMonth,
+            commuteConfig: {
+              hsrPackPriceRMB: numOr(cc.hsrPackPriceRMB, def.config.commuteConfig.hsrPackPriceRMB, 0),
+              hsrPackRides: numOr(cc.hsrPackRides, def.config.commuteConfig.hsrPackRides, 1),
+              eveningTransitHKD: numOr(cc.eveningTransitHKD, def.config.commuteConfig.eveningTransitHKD, 0),
+              hsrRemainingRides: numOr(cc.hsrRemainingRides, def.config.commuteConfig.hsrRemainingRides, 0)
+            },
+            allocationsHKD: {
+              emergencyFund: numOr(al.emergencyFund, def.config.allocationsHKD.emergencyFund, 0),
+              taxReserve: numOr(al.taxReserve, def.config.allocationsHKD.taxReserve, 0)
+            }
+          },
+          vaults: {
+            emergency: {
+              targetHKD: numOr((vl.emergency || {}).targetHKD, def.vaults.emergency.targetHKD, 0),
+              initialHKD: numOr((vl.emergency || {}).initialHKD, 0, 0)
+            },
+            tax: {
+              targetHKD: numOr((vl.tax || {}).targetHKD, def.vaults.tax.targetHKD, 0),
+              initialHKD: numOr((vl.tax || {}).initialHKD, 0, 0)
+            },
+            longTerm: {
+              initialHKD: numOr((vl.longTerm || {}).initialHKD, 0, 0)
+            },
+            annualWish: {
+              initialHKD: numOr((vl.annualWish || {}).initialHKD, 0, 0)
+            }
+          },
+          monthlyPayday: raw.monthlyPayday && typeof raw.monthlyPayday === 'object' ? raw.monthlyPayday : {},
+          transactions: Array.isArray(raw.transactions) ? raw.transactions : []
+        };
+      }
+
+      function numOr(val, fallback, minVal) {
+        var n = Number(val);
+        if (!isFinite(n) || n < (minVal || 0)) return fallback;
+        return n;
+      }
+
+      function getHouseholdLabel(cfg) {
+        return (cfg && typeof cfg.householdLabel === 'string' && cfg.householdLabel.trim())
+          ? cfg.householdLabel.trim()
+          : '家用/共同账户';
+      }
+
+      // Financial Calculation Helpers
+      function toHKD(amount, currency, rate) {
+        var r = rate || 0.85;
+        if (currency === 'RMB') return amount / r;
+        return amount;
+      }
+
+      function txToHKD(tx, rate) {
+        var r = rate || 0.85;
+        if (tx.currency === 'COMBO') {
+          return (Number(tx.amountRMB) || 0) / r + (Number(tx.amountHKD) || 0);
+        }
+        return toHKD(Number(tx.amount) || 0, tx.currency || 'HKD', r);
+      }
+
+      function computeBudgetSummary(cfg) {
+        var mpfHKD = Math.min(1500, Math.round(cfg.grossSalaryHKD * (cfg.mpfRatePercent / 100)));
+        var netSalaryHKD = cfg.grossSalaryHKD - mpfHKD;
+
+        var gfTransferHKD = Number(cfg.gfTransferHKD) || 0;
+        var al = cfg.allocationsHKD || { emergencyFund: 0, taxReserve: 0 };
+        var savingsPoolTotal = (Number(al.emergencyFund) || 0) + (Number(al.taxReserve) || 0);
+
+        var bg = cfg.budgetsHKD || { commute: 0, flex: 0 };
+        var dailyPersonalTotal = (Number(bg.commute) || 0) + (Number(bg.flex) || 0);
+        var sb = cfg.specialBudgetsHKD || { travel: 0 };
+        var specialBudgetTotal = Number(sb.travel) || 0;
+        var personalBudgetTotal = dailyPersonalTotal + specialBudgetTotal;
+
+        var plannedTotalHKD = gfTransferHKD + savingsPoolTotal + personalBudgetTotal;
+        var balanceDiffHKD = netSalaryHKD - plannedTotalHKD;
+
+        var hsrPerRideRMB = Math.round((cfg.commuteConfig.hsrPackPriceRMB / cfg.commuteConfig.hsrPackRides) * 100) / 100;
+
+        return {
+          mpfHKD: mpfHKD,
+          netSalaryHKD: netSalaryHKD,
+          gfTransferHKD: gfTransferHKD,
+          savingsPoolTotal: savingsPoolTotal,
+          dailyPersonalTotal: dailyPersonalTotal,
+          specialBudgetTotal: specialBudgetTotal,
+          personalBudgetTotal: personalBudgetTotal,
+          plannedTotalHKD: plannedTotalHKD,
+          balanceDiffHKD: balanceDiffHKD,
+          hsrPerRideRMB: hsrPerRideRMB
+        };
+      }
+
+      var SPECIAL_KEYS = ['travel'];
+
+      function computeSpecialPoolsForMonth(targetMonthKey) {
+        var cfg = state.config;
+        var rate = cfg.exchangeRate;
+        var sb = cfg.specialBudgetsHKD;
+        var mode = cfg.specialCarryMode || 'rollover';
+        var anchorMonth = cfg.startMonth || getCurrentMonthKey();
+
+        var spentByMonth = {};
+        state.transactions.forEach(function (tx) {
+          if (SPECIAL_KEYS.indexOf(tx.category) === -1) return;
+          var m = (tx.date || '').slice(0, 7);
+          if (!/^\d{4}-\d{2}$/.test(m)) return;
+          if (m < anchorMonth) anchorMonth = m;
+          if (!spentByMonth[m]) spentByMonth[m] = {};
+          spentByMonth[m][tx.category] = (spentByMonth[m][tx.category] || 0) + txToHKD(tx, rate);
+        });
+
+        var pools = {};
+        if (targetMonthKey < anchorMonth) {
+          SPECIAL_KEYS.forEach(function (k) {
+            var quota = sb[k] || 0;
+            var spent = (spentByMonth[targetMonthKey] && spentByMonth[targetMonthKey][k]) || 0;
+            pools[k] = {
+              carryIn: 0,
+              monthlyQuota: quota,
+              availableThisMonth: quota,
+              spent: spent,
+              balance: quota - spent
+            };
+          });
+        } else {
+          var carry = { travel: 0 };
+          var m = anchorMonth;
+          var guard = 0;
+          while (m <= targetMonthKey && guard < 1200) {
+            var mSpent = spentByMonth[m] || {};
+            SPECIAL_KEYS.forEach(function (k) {
+              var quota = sb[k] || 0;
+              var carryIn = carry[k];
+              var available = quota + carryIn;
+              var spent = mSpent[k] || 0;
+              var balance = available - spent;
+              if (m === targetMonthKey) {
+                pools[k] = {
+                  carryIn: carryIn,
+                  monthlyQuota: quota,
+                  availableThisMonth: available,
+                  spent: spent,
+                  balance: balance
+                };
+              }
+              carry[k] = mode === 'deficit_only' ? (balance < 0 ? balance : 0) : balance;
+            });
+            if (m === targetMonthKey) break;
+            m = shiftMonth(m, 1);
+            guard += 1;
+          }
+        }
+
+        var totalQuota = 0;
+        var totalSpent = 0;
+        var totalBalance = 0;
+        SPECIAL_KEYS.forEach(function (k) {
+          totalQuota += pools[k].monthlyQuota;
+          totalSpent += pools[k].spent;
+          totalBalance += pools[k].balance;
+        });
+
+        return {
+          pools: pools,
+          totalQuota: totalQuota,
+          totalSpent: totalSpent,
+          totalBalance: totalBalance
+        };
+      }
+
+      function getMonthDaysInfo(monthKey) {
+        var parts = monthKey.split('-');
+        var y = parseInt(parts[0], 10);
+        var m = parseInt(parts[1], 10);
+        var daysInMonth = new Date(y, m, 0).getDate();
+        var currentKey = getCurrentMonthKey();
+
+        if (monthKey === currentKey) {
+          var today = new Date().getDate();
+          var remaining = Math.max(1, daysInMonth - today + 1);
+          return { status: 'current', daysInMonth: daysInMonth, remainingDays: remaining, elapsedDays: today };
+        }
+        if (monthKey < currentKey) {
+          return { status: 'past', daysInMonth: daysInMonth, remainingDays: 0, elapsedDays: daysInMonth };
+        }
+        return { status: 'future', daysInMonth: daysInMonth, remainingDays: daysInMonth, elapsedDays: 0 };
+      }
+
+      function getPaydayState(monthKey) {
+        var existing = state.monthlyPayday[monthKey];
+        var defBonus = state.config.quarterlyBonusHKD;
+        if (!existing) {
+          return {
+            hasBonus: false,
+            bonusAmountHKD: defBonus,
+            checked: {
+              gfTransfer: false,
+              savingsPool: false,
+              bonusSave: false,
+              bonusWish: false
+            }
+          };
+        }
+        return {
+          hasBonus: !!existing.hasBonus,
+          bonusAmountHKD: numOr(existing.bonusAmountHKD, defBonus, 0),
+          checked: Object.assign({
+            gfTransfer: false,
+            savingsPool: false,
+            bonusSave: false,
+            bonusWish: false
+          }, existing.checked || {})
+        };
+      }
+
+      function computeVaultBalances() {
+        var emergencyAdd = 0;
+        var taxAdd = 0;
+        var wishAdd = 0;
+
+        Object.keys(state.monthlyPayday).forEach(function (mk) {
+          var pd = getPaydayState(mk);
+          if (pd.checked.savingsPool || pd.checked.emergency) emergencyAdd += state.config.allocationsHKD.emergencyFund;
+          if (pd.checked.savingsPool || pd.checked.tax) taxAdd += state.config.allocationsHKD.taxReserve;
+          if (pd.hasBonus && pd.checked.bonusSave) emergencyAdd += Math.round(pd.bonusAmountHKD * 0.5);
+          if (pd.hasBonus && pd.checked.bonusWish) wishAdd += Math.round(pd.bonusAmountHKD * 0.3);
+        });
+
+        var emergency = state.vaults.emergency.initialHKD + emergencyAdd;
+        var tax = state.vaults.tax.initialHKD + taxAdd;
+        var annualWish = state.vaults.annualWish.initialHKD + wishAdd;
+
+        return {
+          emergency: emergency,
+          tax: tax,
+          annualWish: annualWish,
+          totalPool: emergency + tax + annualWish
+        };
+      }
+
+      // Formatting Helpers
+      function fmtInt(num) {
+        return Math.round(num).toLocaleString('en-US');
+      }
+
+      function fmtSignedHKD(val) {
+        var rounded = Math.round(val);
+        if (rounded < 0) return '-HK$ ' + Math.abs(rounded).toLocaleString('en-US');
+        return 'HK$ ' + rounded.toLocaleString('en-US');
+      }
+
+      function fmtDec(num) {
+        var n = Number(num) || 0;
+        if (Math.abs(n - Math.round(n)) < 0.005) return Math.round(n).toLocaleString('en-US');
+        return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function fmtMonthCN(monthKey) {
+        var parts = monthKey.split('-');
+        return parts[0] + '年' + parseInt(parts[1], 10) + '月';
+      }
+
+      function shiftMonth(monthKey, delta) {
+        var parts = monthKey.split('-');
+        var y = parseInt(parts[0], 10);
+        var m = parseInt(parts[1], 10) - 1 + delta;
+        var d = new Date(y, m, 1);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // App Runtime State
+      var state = loadState();
+      var ui = {
+        activeTab: 'dashboard',
+        selectedMonth: getCurrentMonthKey(),
+        ledgerFilter: 'all',
+        pendingDeleteId: null,
+        pendingResetSettings: false,
+        editingVaultKey: null,
+        entry: {
+          currency: 'HKD',
+          category: 'flex',
+          payer: 'me'
+        }
+      };
+
+      var CAT_META = {
+        flex: { label: '个人零花', short: '零', cls: 'cat-flex', chips: ['服饰穿搭', '话费/网费', 'AI/会员订阅', '工作餐/咖啡', '日用理发', '娱乐零食'] },
+        commute: { label: '通勤', short: '行', cls: 'cat-commute', chips: ['地铁+跨境大巴', '东铁线过关', '跨境大巴直达', '打车/网约车', '单买高铁票', '购买高铁套票'] },
+        travel: { label: '旅游', short: '游', cls: 'cat-travel', chips: ['机票车票', '酒店住宿', '景点玩乐', '旅途餐饮'] },
+        extra: { label: '医疗/储蓄', short: '储', cls: 'cat-extra', chips: ['门诊看病', '药店买药', '体检牙科', '数码大件', '其他计划外'] },
+        clothing: { label: '历史服饰', short: '衣', cls: 'cat-clothing', chips: [] },
+        social: { label: '历史人情', short: '情', cls: 'cat-social', chips: [] },
+        medical: { label: '历史医疗', short: '医', cls: 'cat-medical', chips: [] },
+        dining: { label: '历史餐饮', short: '餐', cls: 'cat-dining', chips: [] }
+      };
+
+      // Toast Notification with Undo
+      var toastTimer = null;
+      var undoCallback = null;
+      function showToast(msg, onUndo) {
+        var el = document.getElementById('toast');
+        var msgEl = document.getElementById('toastMsg');
+        var undoBtn = document.getElementById('toastUndoBtn');
+        msgEl.textContent = msg;
+        undoCallback = typeof onUndo === 'function' ? onUndo : null;
+        if (undoCallback) {
+          undoBtn.classList.remove('hidden');
+        } else {
+          undoBtn.classList.add('hidden');
+        }
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('show');
+          undoCallback = null;
+        }, undoCallback ? 4500 : 2800);
+      }
+
+      document.getElementById('toastUndoBtn').addEventListener('click', function () {
+        if (typeof undoCallback === 'function') {
+          var fn = undoCallback;
+          undoCallback = null;
+          document.getElementById('toast').classList.remove('show');
+          fn();
+        }
+      });
+
+      // Actions
+      function uid() {
+        return 'tx_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function getDefaultDateForSelectedMonth() {
+        var cur = getCurrentMonthKey();
+        if (ui.selectedMonth === cur) return getTodayStr();
+        return ui.selectedMonth + '-01';
+      }
+
+      function openEveningCommuteModal() {
+        openEntryModal({
+          category: 'commute',
+          modalTitle: '记晚间通勤（自填金额与交通方式）',
+          notePlaceholder: '输入交通方式，或点上方标签'
+        });
+      }
+
+      function quickBuyHsrPass() {
+        var cc = state.config.commuteConfig;
+        if (!(cc.hsrPackPriceRMB > 0)) {
+          openEntryModal({
+            category: 'commute',
+            modalTitle: '购买高铁套票（自填金额）',
+            notePlaceholder: '购买高铁套票'
+          });
+          setEntryCurrency('RMB');
+          entryNoteInput.value = '购买高铁' + cc.hsrPackRides + '次套票';
+          showToast('可在「设置」保存套票单价，或直接填写本次金额');
+          return;
+        }
+        var snapshot = JSON.stringify(state);
+        var dateStr = getDefaultDateForSelectedMonth();
+        var tx = {
+          id: uid(),
+          date: dateStr,
+          category: 'commute',
+          currency: 'RMB',
+          amount: cc.hsrPackPriceRMB,
+          isHsrPass: true,
+          note: '购买高铁' + cc.hsrPackRides + '次套票',
+          payer: 'me',
+          createdAt: Date.now()
+        };
+
+        state.transactions.unshift(tx);
+        saveState(state);
+        renderAll();
+
+        showToast('已记录购买高铁套票 ¥' + fmtDec(tx.amount) + '（≈ HK$ ' + fmtDec(txToHKD(tx, state.config.exchangeRate)) + '）', function () {
+          state = normalizeState(JSON.parse(snapshot));
+          saveState(state);
+          renderAll();
+          showToast('已撤销刚才的购票记录');
+        });
+      }
+
+      function seedSampleData() {
+        var mk = ui.selectedMonth;
+        var parts = mk.split('-');
+        var y = parseInt(parts[0], 10);
+        var m = parseInt(parts[1], 10);
+        var maxDay = new Date(y, m, 0).getDate();
+        var today = mk === getCurrentMonthKey() ? new Date().getDate() : Math.min(15, maxDay);
+        function dStr(offset) {
+          var day = Math.max(1, today - offset);
+          return mk + '-' + String(day).padStart(2, '0');
+        }
+
+        var cc = state.config.commuteConfig;
+        var sampleHsrAmt = cc.hsrPackPriceRMB > 0 ? cc.hsrPackPriceRMB : 1000;
+
+        var samples = [
+          { id: uid(), date: dStr(0), category: 'commute', currency: 'HKD', amount: 42, note: '晚间通勤 · 东铁线过关', payer: 'me', isSample: true, createdAt: Date.now() - 1000 },
+          { id: uid(), date: dStr(0), category: 'flex', currency: 'HKD', amount: 52, note: '工作餐 / 咖啡', payer: 'me', isSample: true, createdAt: Date.now() - 2000 },
+          { id: uid(), date: dStr(1), category: 'flex', currency: 'HKD', amount: 200, note: 'AI/会员订阅', payer: 'me', isSample: true, createdAt: Date.now() - 3000 },
+          { id: uid(), date: dStr(1), category: 'commute', currency: 'HKD', amount: 55, note: '晚间通勤 · 地铁+跨境大巴', payer: 'me', isSample: true, createdAt: Date.now() - 4000 },
+          { id: uid(), date: dStr(2), category: 'flex', currency: 'HKD', amount: 680, note: '换季买外套', payer: 'me', isSample: true, createdAt: Date.now() - 4500 },
+          { id: uid(), date: dStr(2), category: 'travel', currency: 'RMB', amount: 320, note: '周末短途高铁/住宿', payer: 'me', isSample: true, createdAt: Date.now() - 5000 },
+          { id: uid(), date: dStr(3), category: 'extra', currency: 'RMB', amount: 85, note: '药店买感冒药（走储蓄池）', payer: 'me', isSample: true, createdAt: Date.now() - 5200 },
+          { id: uid(), date: dStr(3), category: 'commute', currency: 'RMB', amount: sampleHsrAmt, isHsrPass: true, note: '购买高铁' + cc.hsrPackRides + '次套票', payer: 'me', isSample: true, createdAt: Date.now() - 5500 }
+        ];
+
+        state.transactions = samples.concat(state.transactions);
+        saveState(state);
+        renderAll();
+        showToast('已填入示例数据，方便你体验效果');
+      }
+
+      function clearSampleData() {
+        state.transactions = state.transactions.filter(function (tx) {
+          return !tx.isSample;
+        });
+        saveState(state);
+        renderAll();
+        showToast('已清空示例数据');
+      }
+
+      function deleteTransaction(id) {
+        if (ui.pendingDeleteId !== id) {
+          ui.pendingDeleteId = id;
+          renderAll();
+          setTimeout(function () {
+            if (ui.pendingDeleteId === id) {
+              ui.pendingDeleteId = null;
+              renderAll();
+            }
+          }, 3000);
+          return;
+        }
+        var snapshot = JSON.stringify(state);
+        var idx = state.transactions.findIndex(function (t) { return t.id === id; });
+        if (idx === -1) return;
+        state.transactions.splice(idx, 1);
+        ui.pendingDeleteId = null;
+        saveState(state);
+        renderAll();
+        showToast('已删除该笔记录', function () {
+          state = normalizeState(JSON.parse(snapshot));
+          saveState(state);
+          renderAll();
+        });
+      }
+
+      // Data Queries
+      function getMonthTransactions(monthKey) {
+        return state.transactions
+          .filter(function (t) { return (t.date || '').slice(0, 7) === monthKey; })
+          .sort(function (a, b) {
+            if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          });
+      }
+
+      // Rendering
+      function renderHeader() {
+        document.getElementById('monthLabel').textContent = fmtMonthCN(ui.selectedMonth);
+        document.getElementById('ratePillBtn').innerHTML = '<span>1 HKD = ' + fmtDec(state.config.exchangeRate) + ' RMB</span>';
+      }
+
+      function renderTabs() {
+        var tabs = document.querySelectorAll('.nav-tab');
+        tabs.forEach(function (btn) {
+          var t = btn.getAttribute('data-tab');
+          btn.classList.toggle('active', t === ui.activeTab);
+        });
+        ['dashboard', 'ledger', 'payday', 'settings'].forEach(function (name) {
+          var panel = document.getElementById('tab-' + name);
+          panel.classList.toggle('hidden', name !== ui.activeTab);
+        });
+        var fabWrap = document.getElementById('fabWrap');
+        fabWrap.classList.toggle('hidden', ui.activeTab !== 'dashboard' && ui.activeTab !== 'ledger');
+      }
+
+      function statusColorClass(pct) {
+        if (pct > 100) return 'danger';
+        if (pct >= 80) return 'warn';
+        return 'ok';
+      }
+
+      function renderTxRow(tx, compact) {
+        var meta = CAT_META[tx.category] || CAT_META.flex;
+        var rate = state.config.exchangeRate;
+        var hkdEq = txToHKD(tx, rate);
+        var mainAmountStr = '';
+        var subAmountStr = '';
+
+        if (tx.currency === 'COMBO') {
+          mainAmountStr = 'HK$ ' + fmtDec(hkdEq);
+          subAmountStr = '¥' + fmtDec(tx.amountRMB) + ' + HK$' + fmtDec(tx.amountHKD);
+        } else if (tx.currency === 'RMB') {
+          mainAmountStr = '¥ ' + fmtDec(tx.amount);
+          subAmountStr = '≈ HK$ ' + fmtDec(hkdEq);
+        } else {
+          mainAmountStr = 'HK$ ' + fmtDec(tx.amount);
+        }
+
+        var payerBadge = tx.category === 'dining' && tx.payer === 'gf'
+          ? '<span class="badge badge-neutral" style="padding:1px 6px; font-size:11px;">共同付</span>'
+          : '';
+        var sampleBadge = tx.isSample
+          ? '<span class="badge badge-warn" style="padding:1px 5px; font-size:11px;">示例</span>'
+          : '';
+
+        var isConfirming = ui.pendingDeleteId === tx.id;
+        var delBtnHtml = compact ? '' :
+          '<button type="button" class="tx-del-btn ' + (isConfirming ? 'confirming' : '') + '" data-del-id="' + escapeHtml(tx.id) + '">' +
+          (isConfirming ? '确认删除' : '删除') + '</button>';
+
+        return '<div class="tx-item ' + (compact ? 'compact' : '') + '">' +
+          '<div class="tx-left">' +
+            '<div class="tx-cat-dot ' + meta.cls + '">' + meta.short + '</div>' +
+            '<div class="tx-info">' +
+              '<div class="tx-note"><span>' + escapeHtml(tx.note || meta.label) + '</span>' + payerBadge + sampleBadge + '</div>' +
+              '<div class="tx-meta"><span>' + escapeHtml(tx.date) + '</span><span>·</span><span>' + meta.label + '</span></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="tx-right">' +
+            '<div>' +
+              '<div class="tx-amount-main num">' + mainAmountStr + '</div>' +
+              (subAmountStr ? '<div class="tx-amount-sub num">' + subAmountStr + '</div>' : '') +
+            '</div>' +
+            delBtnHtml +
+          '</div>' +
+        '</div>';
+      }
+
+      function renderDashboard() {
+        var el = document.getElementById('tab-dashboard');
+        var cfg = state.config;
+        var summary = computeBudgetSummary(cfg);
+        var rate = cfg.exchangeRate;
+        var txs = getMonthTransactions(ui.selectedMonth);
+        var hasSamples = state.transactions.some(function (t) { return t.isSample; });
+        var daysInfo = getMonthDaysInfo(ui.selectedMonth);
+
+        var spent = { commute: 0, flex: 0, travel: 0, extra: 0 };
+
+        txs.forEach(function (tx) {
+          var v = txToHKD(tx, rate);
+          if (tx.category === 'commute') {
+            spent.commute += v;
+          } else if (tx.category === 'travel') {
+            spent.travel += v;
+          } else if (tx.category === 'extra' || tx.category === 'medical') {
+            spent.extra += v;
+          } else {
+            spent.flex += v;
+          }
+        });
+
+        var specialPools = computeSpecialPoolsForMonth(ui.selectedMonth);
+        var travelPool = specialPools.pools.travel;
+        var dailyBudget = cfg.budgetsHKD.commute + cfg.budgetsHKD.flex;
+        var dailySpent = spent.commute + spent.flex;
+        var totalAllBudget = dailyBudget + specialPools.totalQuota;
+        var totalAllSpent = dailySpent + specialPools.totalSpent;
+        var totalAllRemain = (dailyBudget - dailySpent) + specialPools.totalBalance;
+        var totalDailyRef = daysInfo.remainingDays > 0
+          ? totalAllRemain / daysInfo.remainingDays
+          : (daysInfo.elapsedDays > 0 ? totalAllSpent / daysInfo.elapsedDays : 0);
+
+        // Flex (Unified personal allowance) calculations
+        var flexBudget = cfg.budgetsHKD.flex;
+        var flexRemain = flexBudget - spent.flex;
+        var flexPct = flexBudget > 0 ? (spent.flex / flexBudget) * 100 : 0;
+
+        // Commute & HSR calculations
+        var commuteBudget = cfg.budgetsHKD.commute;
+        var commuteRemain = commuteBudget - spent.commute;
+        var commutePct = commuteBudget > 0 ? (spent.commute / commuteBudget) * 100 : 0;
+        var cc = cfg.commuteConfig;
+        var passCount = txs.filter(function (t) {
+          return t.category === 'commute' && (t.isHsrPass || (t.note && t.note.indexOf('套票') !== -1));
+        }).length;
+
+        // Travel Fund Pool (single dedicated rolling card)
+        var travelOver = travelPool.balance < -0.005;
+        var travelPct = travelPool.availableThisMonth > 0
+          ? (travelPool.spent / travelPool.availableThisMonth) * 100
+          : (travelPool.spent > 0 ? 100 : 0);
+        var travelFillCls = travelOver ? 'danger' : (travelPct >= 80 ? 'warn' : 'ok');
+        var travelCarryLine = '';
+        if (Math.round(travelPool.carryIn) < 0) {
+          travelCarryLine = '<div style="font-size:12px; color:#DC2626; font-weight:600;">含上月超支待补 -HK$ ' + fmtInt(Math.abs(travelPool.carryIn)) + '</div>';
+        } else if (Math.round(travelPool.carryIn) > 0) {
+          travelCarryLine = '<div style="font-size:12px; color:#0F766E;">含往月滚存 +HK$ ' + fmtInt(travelPool.carryIn) + '</div>';
+        }
+        var travelOverNote = travelOver
+          ? '<div style="font-size:12px; color:#DC2626; font-weight:600;">已超支，下月预留将自动扣补</div>'
+          : '';
+
+        var hhLabel = getHouseholdLabel(cfg);
+        var isUnconfigured = cfg.grossSalaryHKD === 0 && cfg.gfTransferHKD === 0 && summary.savingsPoolTotal === 0 && summary.personalBudgetTotal === 0;
+        var setupBannerHtml = isUnconfigured
+          ? '<div class="card" style="border-color:#CCFBF1; background-color:#F0FDFA;">' +
+              '<div class="card-header" style="margin-bottom:6px;">' +
+                '<h3 class="card-title" style="color:#0F766E;">首次使用 · 自行设置我的预算</h3>' +
+                '<span class="badge badge-teal">纯本地存储</span>' +
+              '</div>' +
+              '<p style="margin:0 0 12px; font-size:13px; color:#334155; line-height:1.6;">当前各项默认金额为 0，你的所有配置与记账记录仅保存在本机浏览器中，不会上传到服务器。请先前往「设置」填入你的月薪、固定转出和各项预算。</p>' +
+              '<button type="button" id="goSetupBtn" class="btn-primary" style="width:100%;">前往「设置」填写我的预算 →</button>' +
+            '</div>'
+          : '';
+
+        var sampleBannerHtml = hasSamples
+          ? '<div class="sample-banner"><span>当前包含示例体验数据（不影响你随时清空重置）</span><button type="button" id="clearSampleBtn" class="chip-btn" style="background:#FFFFFF; color:#92400E; border-color:#FCD34D;">一键清空示例</button></div>'
+          : '';
+
+        var recentListHtml = '';
+        if (txs.length === 0) {
+          recentListHtml = '<div class="empty-state">' +
+            '<p>本月还没有记账记录。点击上方「记一笔」或「+ 记晚间通勤」开始，也可以先看一组示例：</p>' +
+            '<button type="button" id="seedSampleBtn" class="btn-soft">填入几笔示例数据看看效果</button>' +
+          '</div>';
+        } else {
+          recentListHtml = '<div class="tx-list">' +
+            txs.slice(0, 5).map(function (t) { return renderTxRow(t, true); }).join('') +
+          '</div>';
+        }
+
+        var extraHtml = spent.extra > 0
+          ? '<div class="card" style="padding:12px 16px; display:flex; justify-content:space-between; align-items:center;">' +
+              '<span style="font-size:13px; font-weight:600; color:#475569;">本月医疗 / 储蓄池支出（不占 ' + fmtInt(totalAllBudget) + ' 预算）</span>' +
+              '<span class="num" style="font-size:15px; font-weight:700; color:#BE185D;">HK$ ' + fmtInt(spent.extra) + '</span>' +
+            '</div>'
+          : '';
+
+        el.innerHTML =
+          setupBannerHtml +
+          sampleBannerHtml +
+          '<div class="hero-card">' +
+            '<div class="hero-top">' +
+              '<div>' +
+                '<div class="hero-label">本月个人可用余额（自己留用 HK$ ' + fmtInt(totalAllBudget) + '）</div>' +
+                '<div class="hero-amount num ' + (totalAllRemain < 0 ? 'over' : '') + '">' + fmtSignedHKD(totalAllRemain) + '</div>' +
+                '<div class="hero-sub num">' +
+                  (daysInfo.status === 'current'
+                    ? (totalAllRemain >= 0 ? '余 ' + daysInfo.remainingDays + ' 天 · 日均可用 ' + fmtSignedHKD(totalDailyRef) : '本月个人预算已超支 HK$ ' + fmtInt(Math.abs(totalAllRemain)))
+                    : (daysInfo.status === 'past' ? '已结束 · 本月日均支出 HK$ ' + fmtInt(totalDailyRef) : '预算总额 HK$ ' + fmtInt(totalAllBudget))) +
+                '</div>' +
+              '</div>' +
+              '<div class="hero-stats">' +
+                '<div class="hero-stat-line">月总预算 <span class="hero-stat-val num">HK$ ' + fmtInt(totalAllBudget) + '</span></div>' +
+                '<div class="hero-stat-line">已支出 <span class="hero-stat-val num">HK$ ' + fmtInt(totalAllSpent) + '</span></div>' +
+                '<div class="hero-stat-line">本月共 <span class="hero-stat-val num">' + txs.length + ' 笔</span></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="hero-actions">' +
+              '<button type="button" id="heroAddBtn" class="btn-primary">+ 记一笔</button>' +
+              '<button type="button" id="heroEveningBtn" class="btn-soft">+ 记晚间通勤</button>' +
+            '</div>' +
+          '</div>' +
+
+          /* Card 1: Commute */
+          '<div class="card">' +
+            '<div class="card-header">' +
+              '<h3 class="card-title">深港通勤</h3>' +
+              '<span class="badge ' + (commutePct > 100 ? 'badge-danger' : commutePct >= 80 ? 'badge-warn' : 'badge-teal') + ' num">已用 ' + Math.round(commutePct) + '%</span>' +
+            '</div>' +
+            '<div class="pool-amounts">' +
+              '<span class="pool-remain num ' + (commuteRemain < 0 ? 'over' : '') + '">' + (commuteRemain < 0 ? fmtSignedHKD(commuteRemain) : ('剩 ' + fmtSignedHKD(commuteRemain))) + '</span>' +
+              '<span class="pool-budget num">已花 ' + fmtInt(spent.commute) + ' / 预算 ' + fmtInt(commuteBudget) + ' HKD</span>' +
+            '</div>' +
+            '<div class="progress-track"><div class="progress-fill ' + statusColorClass(commutePct) + '" style="width:' + Math.min(100, Math.max(0, commutePct)) + '%;"></div></div>' +
+            '<div class="hsr-box">' +
+              '<div class="hsr-header">' +
+                '<div class="hsr-title"><span>高铁套票一次性记账</span></div>' +
+                '<span class="num" style="font-size:12px; color:#64748B;">本月已记购票 ' + passCount + ' 张</span>' +
+              '</div>' +
+              '<div class="hsr-actions">' +
+                '<button type="button" id="cardEveningBtn" class="chip-btn accent">+ 记晚间通勤（自填金额/方式）</button>' +
+                '<button type="button" id="buyHsrPassBtn" class="chip-btn">' + (cc.hsrPackPriceRMB > 0 ? ('+ 买高铁套票 (¥' + fmtInt(cc.hsrPackPriceRMB) + ')') : '+ 买高铁套票（自填/去设置）') + '</button>' +
+              '</div>' +
+              '<div style="font-size:12px; color:#64748B; margin-top:8px;">晚间交通每次方式与价格不同，点「记晚间通勤」自填金额并备注交通方式；高铁套票在购买时一次性记入。</div>' +
+            '</div>' +
+          '</div>' +
+
+          /* Card 2: Unified Personal Allowance */
+          '<div class="card">' +
+            '<div class="card-header">' +
+              '<h3 class="card-title">个人零花</h3>' +
+              '<span class="badge ' + (flexPct > 100 ? 'badge-danger' : flexPct >= 80 ? 'badge-warn' : 'badge-teal') + ' num">已用 ' + Math.round(flexPct) + '%</span>' +
+            '</div>' +
+            '<div class="pool-amounts">' +
+              '<span class="pool-remain num ' + (flexRemain < 0 ? 'over' : '') + '">' + (flexRemain < 0 ? fmtSignedHKD(flexRemain) : ('剩 ' + fmtSignedHKD(flexRemain))) + '</span>' +
+              '<span class="pool-budget num">已花 ' + fmtInt(spent.flex) + ' / 预算 ' + fmtInt(flexBudget) + ' HKD</span>' +
+            '</div>' +
+            '<div class="progress-track"><div class="progress-fill ' + statusColorClass(flexPct) + '" style="width:' + Math.min(100, Math.max(0, flexPct)) + '%;"></div></div>' +
+            '<div class="pool-footer"><span>服饰穿搭 · 话费/网费/订阅 · 工作餐咖啡 · 日用理发与娱乐（不再细分）</span></div>' +
+          '</div>' +
+
+          /* Card 3: Dedicated Travel Fund Pool */
+          '<div class="card ' + (travelOver ? 'over' : '') + '" style="' + (travelOver ? 'border-color:#FECACA; background-color:#FEF2F2;' : '') + '">' +
+            '<div class="card-header">' +
+              '<h3 class="card-title">旅游基金池</h3>' +
+              '<span style="display:flex; align-items:center; gap:6px;">' +
+                '<span class="badge ' + (travelOver ? 'badge-danger' : 'badge-teal') + ' num">' +
+                  (travelOver ? '总计 ' + fmtSignedHKD(travelPool.balance) : '可用 ' + fmtSignedHKD(travelPool.balance)) +
+                '</span>' +
+                '<button type="button" class="special-plus-btn" data-quick-cat="travel">+ 记旅游</button>' +
+              '</span>' +
+            '</div>' +
+            '<div class="pool-amounts">' +
+              '<span class="pool-remain num ' + (travelOver ? 'over' : '') + '">' + fmtSignedHKD(travelPool.balance) + '</span>' +
+              '<span class="pool-budget num">本月花 ' + fmtInt(travelPool.spent) + ' / 月留 ' + fmtInt(travelPool.monthlyQuota) + ' HKD</span>' +
+            '</div>' +
+            '<div class="progress-track"><div class="progress-fill ' + travelFillCls + '" style="width:' + Math.min(100, Math.max(0, travelPct)) + '%;"></div></div>' +
+            travelCarryLine +
+            travelOverNote +
+            '<div class="pool-footer" style="margin-top:6px;">' +
+              '<span>每月留出用于旅游，超支显示负数并在下月扣补</span>' +
+              '<button type="button" id="toggleCarryModeBtn" class="chip-btn" style="padding:3px 9px; font-size:11px;">' +
+                (cfg.specialCarryMode === 'deficit_only' ? '模式：仅超支结转下月' : '模式：结余滚存+超支扣补') +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+
+          extraHtml +
+
+          /* Compact Allocation Strip */
+          '<div class="card" style="padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background-color:#F8FAFC;">' +
+            '<span class="num" style="font-size:12px; color:#475569; line-height:1.5;">发薪固定划出：' + escapeHtml(hhLabel) + ' <strong>HK$ ' + fmtInt(cfg.gfTransferHKD) + '</strong> · 储蓄与备税池 <strong>HK$ ' + fmtInt(summary.savingsPoolTotal) + '</strong>（含医疗应急）</span>' +
+            '<button type="button" id="goPaydayBtn" style="font-size:12px; font-weight:700; color:#0D9488; white-space:nowrap;">工资分配 →</button>' +
+          '</div>' +
+
+          /* Recent Transactions */
+          '<div class="card">' +
+            '<div class="card-header">' +
+              '<h3 class="card-title">近期流水</h3>' +
+              (txs.length > 0 ? '<button type="button" id="viewAllTxBtn" style="font-size:13px; font-weight:600; color:#0D9488;">查看全部 →</button>' : '') +
+            '</div>' +
+            recentListHtml +
+          '</div>';
+
+        // Bind events
+        var goSetupBtn = document.getElementById('goSetupBtn');
+        if (goSetupBtn) {
+          goSetupBtn.addEventListener('click', function () {
+            ui.activeTab = 'settings';
+            renderAll();
+          });
+        }
+        document.getElementById('heroAddBtn').addEventListener('click', function () { openEntryModal(); });
+        document.getElementById('heroEveningBtn').addEventListener('click', openEveningCommuteModal);
+        document.getElementById('cardEveningBtn').addEventListener('click', openEveningCommuteModal);
+        document.getElementById('buyHsrPassBtn').addEventListener('click', quickBuyHsrPass);
+        document.getElementById('toggleCarryModeBtn').addEventListener('click', function () {
+          state.config.specialCarryMode = state.config.specialCarryMode === 'deficit_only' ? 'rollover' : 'deficit_only';
+          saveState(state);
+          renderAll();
+          showToast(state.config.specialCarryMode === 'deficit_only' ? '已切换：仅超支负数结转下月扣补' : '已切换：本月结余可滚存攒旅游钱，超支下月扣补');
+        });
+        el.querySelectorAll('[data-quick-cat]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var cat = btn.getAttribute('data-quick-cat');
+            openEntryModal({
+              category: cat,
+              modalTitle: '记一笔' + (CAT_META[cat] ? CAT_META[cat].label : '消费')
+            });
+          });
+        });
+        if (document.getElementById('goPaydayBtn')) {
+          document.getElementById('goPaydayBtn').addEventListener('click', function () {
+            ui.activeTab = 'payday';
+            renderAll();
+          });
+        }
+        if (document.getElementById('viewAllTxBtn')) {
+          document.getElementById('viewAllTxBtn').addEventListener('click', function () {
+            ui.activeTab = 'ledger';
+            renderTabs();
+            renderLedger();
+          });
+        }
+        if (document.getElementById('seedSampleBtn')) {
+          document.getElementById('seedSampleBtn').addEventListener('click', seedSampleData);
+        }
+        if (document.getElementById('clearSampleBtn')) {
+          document.getElementById('clearSampleBtn').addEventListener('click', clearSampleData);
+        }
+      }
+
+      function renderLedger() {
+        var el = document.getElementById('tab-ledger');
+        var rate = state.config.exchangeRate;
+        var allMonthTxs = getMonthTransactions(ui.selectedMonth);
+
+        var totalHKDEq = 0;
+        var actualHKD = 0;
+        var actualRMB = 0;
+        allMonthTxs.forEach(function (tx) {
+          totalHKDEq += txToHKD(tx, rate);
+          if (tx.currency === 'COMBO') {
+            actualRMB += Number(tx.amountRMB) || 0;
+            actualHKD += Number(tx.amountHKD) || 0;
+          } else if (tx.currency === 'RMB') {
+            actualRMB += Number(tx.amount) || 0;
+          } else {
+            actualHKD += Number(tx.amount) || 0;
+          }
+        });
+
+        var filtered = ui.ledgerFilter === 'all'
+          ? allMonthTxs
+          : allMonthTxs.filter(function (t) { return t.category === ui.ledgerFilter; });
+
+        var filters = [
+          { key: 'all', label: '全部 (' + allMonthTxs.length + ')' },
+          { key: 'flex', label: '个人零花' },
+          { key: 'commute', label: '通勤' },
+          { key: 'travel', label: '旅游' },
+          { key: 'extra', label: '医疗/储蓄' }
+        ];
+        ['clothing', 'social', 'medical', 'dining'].forEach(function (legacyKey) {
+          if (allMonthTxs.some(function (t) { return t.category === legacyKey; })) {
+            filters.push({ key: legacyKey, label: CAT_META[legacyKey].label });
+          }
+        });
+
+        var filterHtml = '<div class="filter-strip">' +
+          filters.map(function (f) {
+            return '<button type="button" class="filter-pill ' + (ui.ledgerFilter === f.key ? 'active' : '') + '" data-filter="' + f.key + '">' + f.label + '</button>';
+          }).join('') +
+        '</div>';
+
+        // Group by date
+        var groups = {};
+        filtered.forEach(function (t) {
+          var d = t.date || '未知日期';
+          if (!groups[d]) groups[d] = [];
+          groups[d].push(t);
+        });
+        var dates = Object.keys(groups).sort(function (a, b) { return a < b ? 1 : -1; });
+
+        var listHtml = '';
+        if (dates.length === 0) {
+          listHtml = '<div class="card empty-state"><p>该分类下暂无记账记录</p><button type="button" id="ledgerAddBtn" class="btn-soft">+ 记一笔</button></div>';
+        } else {
+          listHtml = dates.map(function (d) {
+            var daySum = groups[d].reduce(function (acc, item) { return acc + txToHKD(item, rate); }, 0);
+            return '<div class="tx-date-group">' +
+              '<div class="tx-date-header"><span>' + escapeHtml(d) + '</span><span class="num">日合计 ≈ HK$ ' + fmtDec(daySum) + '</span></div>' +
+              '<div class="tx-list">' + groups[d].map(function (tx) { return renderTxRow(tx, false); }).join('') + '</div>' +
+            '</div>';
+          }).join('');
+        }
+
+        el.innerHTML =
+          '<div class="summary-strip">' +
+            '<div class="mini-stat"><div class="mini-stat-label">折合港币总支出</div><div class="mini-stat-val num">HK$ ' + fmtInt(totalHKDEq) + '</div></div>' +
+            '<div class="mini-stat"><div class="mini-stat-label">港币实付</div><div class="mini-stat-val num">HK$ ' + fmtInt(actualHKD) + '</div></div>' +
+            '<div class="mini-stat"><div class="mini-stat-label">人民币实付</div><div class="mini-stat-val num">¥ ' + fmtDec(actualRMB) + '</div></div>' +
+          '</div>' +
+          filterHtml +
+          listHtml;
+
+        el.querySelectorAll('.filter-pill').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            ui.ledgerFilter = btn.getAttribute('data-filter');
+            renderLedger();
+          });
+        });
+
+        el.querySelectorAll('[data-del-id]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            deleteTransaction(btn.getAttribute('data-del-id'));
+          });
+        });
+
+        if (document.getElementById('ledgerAddBtn')) {
+          document.getElementById('ledgerAddBtn').addEventListener('click', function () { openEntryModal(); });
+        }
+      }
+
+      function renderPayday() {
+        var el = document.getElementById('tab-payday');
+        var cfg = state.config;
+        var summary = computeBudgetSummary(cfg);
+        var pd = getPaydayState(ui.selectedMonth);
+        var vaults = computeVaultBalances();
+
+        var monthlyTotalIncome = summary.netSalaryHKD + (pd.hasBonus ? pd.bonusAmountHKD : 0);
+        var monthlyBonusSaved = pd.hasBonus ? Math.round(pd.bonusAmountHKD * 0.8) : 0;
+        var monthlySaveAndTax = summary.savingsPoolTotal + monthlyBonusSaved;
+        var saveRate = monthlyTotalIncome > 0 ? (monthlySaveAndTax / monthlyTotalIncome) * 100 : 0;
+
+        var extraSurplus = summary.balanceDiffHKD > 0 ? summary.balanceDiffHKD : 0;
+        var allocBase = summary.gfTransferHKD + summary.savingsPoolTotal + summary.personalBudgetTotal + extraSurplus;
+        function allocPct(val) {
+          return allocBase > 0 ? (val / allocBase) * 100 : 0;
+        }
+
+        var hhLabel = getHouseholdLabel(cfg);
+        var isUnconfigured = cfg.grossSalaryHKD === 0 && cfg.gfTransferHKD === 0 && summary.savingsPoolTotal === 0 && summary.personalBudgetTotal === 0;
+        var paydaySetupHtml = isUnconfigured
+          ? '<div class="card" style="border-color:#CCFBF1; background-color:#F0FDFA;">' +
+              '<div class="card-header" style="margin-bottom:6px;">' +
+                '<h3 class="card-title" style="color:#0F766E;">尚未填写工资与分配参数</h3>' +
+                '<span class="badge badge-teal">纯本地存储</span>' +
+              '</div>' +
+              '<p style="margin:0 0 12px; font-size:13px; color:#334155; line-height:1.6;">默认金额已归零。先在「设置」填入税前月薪、固定转出和储蓄目标，这里会自动生成发薪日转账清单与进度。</p>' +
+              '<button type="button" id="paydayGoSetupBtn" class="btn-primary" style="width:100%;">去「设置」填写薪资与分配 →</button>' +
+            '</div>'
+          : '';
+
+        var items = [
+          {
+            key: 'gfTransfer',
+            title: hhLabel,
+            desc: '含房租、水电、家用与日常等固定支出',
+            amountHtml: 'HK$ ' + fmtInt(cfg.gfTransferHKD)
+          },
+          {
+            key: 'savingsPool',
+            title: '转入储蓄与备税池（含医疗应急）',
+            desc: '内含储蓄/备用金 ' + fmtInt(cfg.allocationsHKD.emergencyFund) + ' + 备税 ' + fmtInt(cfg.allocationsHKD.taxReserve) + '，打勾后自动累计到下方进度',
+            amountHtml: 'HK$ ' + fmtInt(summary.savingsPoolTotal)
+          }
+        ];
+
+        if (pd.hasBonus) {
+          var b50 = Math.round(pd.bonusAmountHKD * 0.5);
+          var b30 = Math.round(pd.bonusAmountHKD * 0.3);
+          var b20 = pd.bonusAmountHKD - b50 - b30;
+          items.push({
+            key: 'bonusSave',
+            title: '奖金 50% 存入储蓄/备用金',
+            desc: '季度奖金加速存够安全垫',
+            amountHtml: 'HK$ ' + fmtInt(b50)
+          });
+          items.push({
+            key: 'bonusWish',
+            title: '奖金 30% 存入年度旅游/心愿金',
+            desc: '留作旅游、过年红包、换设备（余 20% HK$ ' + fmtInt(b20) + ' 自由奖励自己）',
+            amountHtml: 'HK$ ' + fmtInt(b30)
+          });
+        }
+
+        var doneCount = items.filter(function (it) { return !!pd.checked[it.key]; }).length;
+        var allChecked = items.length > 0 && doneCount === items.length;
+
+        function renderCheckItems(list) {
+          return list.map(function (it) {
+            var isDone = !!pd.checked[it.key];
+            return '<button type="button" class="check-item ' + (isDone ? 'checked' : '') + '" data-check-key="' + it.key + '">' +
+              '<div class="check-left">' +
+                '<div class="check-box">' + (isDone ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : '') + '</div>' +
+                '<div>' +
+                  '<div class="check-title">' + escapeHtml(it.title) + '</div>' +
+                  '<div class="check-desc num">' + escapeHtml(it.desc) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="check-amount num">' + it.amountHtml + '</div>' +
+            '</button>';
+          }).join('');
+        }
+
+        // Emergency ETA
+        var emTarget = state.vaults.emergency.targetHKD;
+        var emRemain = Math.max(0, emTarget - vaults.emergency);
+        var emMonthlyPace = cfg.allocationsHKD.emergencyFund + Math.round((cfg.quarterlyBonusHKD * 0.5) / 3);
+        var emMonthsLeft = emMonthlyPace > 0 ? Math.ceil(emRemain / emMonthlyPace) : 0;
+        var emPct = emTarget > 0 ? (vaults.emergency / emTarget) * 100 : 100;
+
+        var taxTarget = state.vaults.tax.targetHKD;
+        var taxPct = taxTarget > 0 ? (vaults.tax / taxTarget) * 100 : 100;
+
+        function renderVaultCard(key, name, amount, target, descText) {
+          var isEditing = ui.editingVaultKey === key;
+          var pct = target ? Math.min(100, Math.max(0, (amount / target) * 100)) : null;
+          return '<div class="vault-card">' +
+            '<div class="vault-top">' +
+              '<span class="vault-name">' + name + '</span>' +
+              '<span class="vault-val num">HK$ ' + fmtInt(amount) + '</span>' +
+            '</div>' +
+            (pct !== null ? '<div class="progress-track"><div class="progress-fill ok" style="width:' + pct + '%;"></div></div>' : '') +
+            '<div class="pool-footer">' +
+              '<span class="num">' + descText + '</span>' +
+              '<button type="button" class="chip-btn" data-vault-edit="' + key + '">' + (isEditing ? '收起' : '填原有存款') + '</button>' +
+            '</div>' +
+            (isEditing ?
+              '<div class="vault-edit-row">' +
+                '<span style="font-size:12px; color:#475569;">原有存款 (HKD):</span>' +
+                '<input type="number" class="input-inline num" id="vaultInput-' + key + '" value="' + state.vaults[key].initialHKD + '" min="0" />' +
+                '<button type="button" class="btn-primary" style="padding:6px 12px; font-size:12px;" data-vault-save="' + key + '">保存</button>' +
+              '</div>' : '') +
+          '</div>';
+        }
+
+        var balanceNoteHtml = '';
+        if (summary.balanceDiffHKD < 0 && Math.abs(summary.balanceDiffHKD) <= 200) {
+          balanceNoteHtml = '<div class="alloc-tip num">说明：税前 ' + fmtInt(cfg.grossSalaryHKD) + ' 扣完 MPF（' + fmtInt(summary.mpfHKD) + '）后实发 HK$ ' + fmtInt(summary.netSalaryHKD) + '，三项合计 HK$ ' + fmtInt(summary.plannedTotalHKD) + '（仅差 HK$ ' + fmtInt(Math.abs(summary.balanceDiffHKD)) + '，平时略有结余即可补平）。</div>';
+        } else if (summary.balanceDiffHKD < -200) {
+          balanceNoteHtml = '<div class="deficit-banner num">注意：三项分配合计超出实发工资 HK$ ' + fmtInt(Math.abs(summary.balanceDiffHKD)) + '，建议在「设置」里微调。</div>';
+        }
+
+        el.innerHTML =
+          paydaySetupHtml +
+          '<div class="card">' +
+            '<div class="card-header">' +
+              '<h3 class="card-title">本月工资去向 · ' + fmtMonthCN(ui.selectedMonth) + '</h3>' +
+              '<span class="badge badge-ok num">储蓄备税 ' + saveRate.toFixed(1) + '%</span>' +
+            '</div>' +
+            '<div class="help-box">' +
+              '<strong>这页用来干嘛？</strong> 发薪日对照这里做 2 笔转账：先转出 HK$ ' + fmtInt(cfg.gfTransferHKD) + ' 到「' + escapeHtml(hhLabel) + '」（含房租、水电、家用与日常等固定支出），再转 HK$ ' + fmtInt(summary.savingsPoolTotal) + ' 到储蓄备税池（兼作医疗应急），剩下的 HK$ ' + fmtInt(summary.personalBudgetTotal) + ' 留在自己卡里当通勤、零花和旅游基金。本页仅作计划与进度记录，不操作银行卡。' +
+            '</div>' +
+            '<div class="alloc-net-row num">' +
+              '<span>实发到手 <strong>HK$ ' + fmtInt(summary.netSalaryHKD) + '</strong></span>' +
+              '<span>税前 ' + fmtInt(cfg.grossSalaryHKD) + ' − MPF ' + fmtInt(summary.mpfHKD) + (pd.hasBonus ? ' + 本月奖金 HK$ ' + fmtInt(pd.bonusAmountHKD) : '') + '</span>' +
+            '</div>' +
+            '<div class="alloc-bar">' +
+              '<div class="alloc-seg" style="width:' + allocPct(summary.gfTransferHKD).toFixed(2) + '%; background-color:#3B82F6;"></div>' +
+              '<div class="alloc-seg" style="width:' + allocPct(summary.savingsPoolTotal).toFixed(2) + '%; background-color:#10B981;"></div>' +
+              '<div class="alloc-seg" style="width:' + allocPct(summary.personalBudgetTotal).toFixed(2) + '%; background-color:#0D9488;"></div>' +
+              (extraSurplus > 0 ? '<div class="alloc-seg" style="width:' + allocPct(extraSurplus).toFixed(2) + '%; background-color:#94A3B8;"></div>' : '') +
+            '</div>' +
+            '<div>' +
+              '<div class="alloc-row">' +
+                '<div class="alloc-left">' +
+                  '<div class="alloc-dot" style="background-color:#3B82F6;"></div>' +
+                  '<div>' +
+                    '<div class="alloc-name">' + escapeHtml(hhLabel) + '</div>' +
+                    '<div class="alloc-desc num">含房租、水电、家用与日常等固定支出，发薪直接转出</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="alloc-amt num">HK$ ' + fmtInt(summary.gfTransferHKD) + '<div class="alloc-pct">' + allocPct(summary.gfTransferHKD).toFixed(1) + '%</div></div>' +
+              '</div>' +
+              '<div class="alloc-row">' +
+                '<div class="alloc-left">' +
+                  '<div class="alloc-dot" style="background-color:#10B981;"></div>' +
+                  '<div>' +
+                    '<div class="alloc-name">转入储蓄与备税池（含医疗应急）</div>' +
+                    '<div class="alloc-desc num">储蓄/备用金 ' + fmtInt(cfg.allocationsHKD.emergencyFund) + ' + 香港备税 ' + fmtInt(cfg.allocationsHKD.taxReserve) + '（兼作医疗应急）</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="alloc-amt num">HK$ ' + fmtInt(summary.savingsPoolTotal) + '<div class="alloc-pct">' + allocPct(summary.savingsPoolTotal).toFixed(1) + '%</div></div>' +
+              '</div>' +
+              '<div class="alloc-row">' +
+                '<div class="alloc-left">' +
+                  '<div class="alloc-dot" style="background-color:#0D9488;"></div>' +
+                  '<div>' +
+                    '<div class="alloc-name">自己留用（通勤 + 零花 + 旅游）</div>' +
+                    '<div class="alloc-desc num">通勤 ' + fmtInt(cfg.budgetsHKD.commute) + ' + 个人零花 ' + fmtInt(cfg.budgetsHKD.flex) + ' + 旅游月留 ' + fmtInt(summary.specialBudgetTotal) + '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="alloc-amt num">HK$ ' + fmtInt(summary.personalBudgetTotal) + '<div class="alloc-pct">' + allocPct(summary.personalBudgetTotal).toFixed(1) + '%</div></div>' +
+              '</div>' +
+              (extraSurplus > 0 ?
+                '<div class="alloc-row">' +
+                  '<div class="alloc-left">' +
+                    '<div class="alloc-dot" style="background-color:#94A3B8;"></div>' +
+                    '<div>' +
+                      '<div class="alloc-name">未分配结余</div>' +
+                      '<div class="alloc-desc num">可随时补充储蓄或作为备用零花</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="alloc-amt num">HK$ ' + fmtInt(extraSurplus) + '<div class="alloc-pct">' + allocPct(extraSurplus).toFixed(1) + '%</div></div>' +
+                '</div>' : '') +
+            '</div>' +
+            balanceNoteHtml +
+            '<div class="save-summary">' +
+              '<div class="save-summary-tile" style="background-color:#ECFDF5;">' +
+                '<div class="lbl">本月转入储蓄与备税池</div>' +
+                '<div class="val num" style="color:#047857;">HK$ ' + fmtInt(monthlySaveAndTax) + '</div>' +
+              '</div>' +
+              '<div class="save-summary-tile" style="background-color:#F8FAFC; border:1px solid var(--border-light);">' +
+                '<div class="lbl">留给自己花（通勤+零花+旅游）</div>' +
+                '<div class="val num" style="color:#0F172A;">HK$ ' + fmtInt(summary.personalBudgetTotal) + '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="card">' +
+            '<div class="card-header">' +
+              '<h3 class="card-title">发薪日转账打卡</h3>' +
+              '<span class="badge badge-teal num">已打勾 ' + doneCount + ' / ' + items.length + '</span>' +
+            '</div>' +
+            '<div class="bonus-toggle-row">' +
+              '<label class="switch-label">' +
+                '<input type="checkbox" id="bonusToggleChk" class="switch-input" ' + (pd.hasBonus ? 'checked' : '') + ' />' +
+                '<span>本月发了季度奖金</span>' +
+              '</label>' +
+              (pd.hasBonus ?
+                '<div style="display:flex; align-items:center; gap:6px;">' +
+                  '<span style="font-size:12px; color:#0F766E;">HK$</span>' +
+                  '<input type="number" id="bonusAmountInput" class="input-inline num" value="' + pd.bonusAmountHKD + '" min="0" />' +
+                '</div>' : '<span style="font-size:12px; color:#0F766E;">打开后自动拆分 50% 储蓄/备用金 / 30% 旅游心愿 / 20% 奖励</span>') +
+            '</div>' +
+            '<div class="checklist">' + renderCheckItems(items) + '</div>' +
+            '<div class="alloc-tip num">转完以上款项后，卡里留下的 <strong>HK$ ' + fmtInt(summary.personalBudgetTotal) + '</strong> 就是你本月全部的通勤（' + fmtInt(cfg.budgetsHKD.commute) + '）、个人零花（' + fmtInt(cfg.budgetsHKD.flex) + '）和旅游基金（' + fmtInt(summary.specialBudgetTotal) + '）。</div>' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">' +
+              '<span style="font-size:12px; color:#64748B;">转完一项打一个勾，防止忘记</span>' +
+              '<button type="button" id="toggleAllPaydayBtn" class="chip-btn">' + (allChecked ? '全部取消' : '一键全部勾选') + '</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="card">' +
+            '<div class="card-header">' +
+              '<h3 class="card-title">储蓄与备税池累计进度</h3>' +
+              '<span class="badge badge-teal num">累计 HK$ ' + fmtInt(vaults.emergency + vaults.tax + vaults.annualWish) + '</span>' +
+            '</div>' +
+            '<div style="font-size:12px; color:#64748B; margin-bottom:10px;">余额 = 原有存款 + 每月发薪打卡转入的累计金额；如果原本已有存款，点「填原有存款」补上即可。</div>' +
+            renderVaultCard('emergency', '个人储蓄 / 备用金（含医疗应急）', vaults.emergency, emTarget,
+              emTarget > 0
+                ? (emRemain === 0
+                    ? '已达标 HK$ ' + fmtInt(emTarget) + ' 安全垫目标！'
+                    : '目标 HK$ ' + fmtInt(emTarget) + '（' + Math.round(emPct) + '%）' + (emMonthlyPace > 0 ? '· 含奖金约还需 ' + emMonthsLeft + ' 个月' : ''))
+                : '可在「设置」填写备用金目标') +
+            renderVaultCard('tax', '香港薪俸税备税', vaults.tax, taxTarget,
+              taxTarget > 0
+                ? '年度预估税款 HK$ ' + fmtInt(taxTarget) + '（已备 ' + Math.round(taxPct) + '%）'
+                : '可在「设置」填写年度预估税额') +
+            renderVaultCard('annualWish', '年度旅游 / 心愿金（奖金 30%）', vaults.annualWish, null,
+              '来自季度奖金 30% · 用于大额旅游 / 红包 / 换设备') +
+          '</div>';
+
+        // Events
+        var paydayGoSetupBtn = document.getElementById('paydayGoSetupBtn');
+        if (paydayGoSetupBtn) {
+          paydayGoSetupBtn.addEventListener('click', function () {
+            ui.activeTab = 'settings';
+            renderAll();
+          });
+        }
+        document.getElementById('bonusToggleChk').addEventListener('change', function (e) {
+          var cur = getPaydayState(ui.selectedMonth);
+          cur.hasBonus = e.target.checked;
+          state.monthlyPayday[ui.selectedMonth] = cur;
+          saveState(state);
+          renderPayday();
+        });
+
+        if (document.getElementById('bonusAmountInput')) {
+          document.getElementById('bonusAmountInput').addEventListener('change', function (e) {
+            var cur = getPaydayState(ui.selectedMonth);
+            cur.bonusAmountHKD = numOr(e.target.value, 0, 0);
+            state.monthlyPayday[ui.selectedMonth] = cur;
+            saveState(state);
+            renderPayday();
+          });
+        }
+
+        el.querySelectorAll('[data-check-key]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var k = btn.getAttribute('data-check-key');
+            var cur = getPaydayState(ui.selectedMonth);
+            cur.checked[k] = !cur.checked[k];
+            state.monthlyPayday[ui.selectedMonth] = cur;
+            saveState(state);
+            renderPayday();
+          });
+        });
+
+        document.getElementById('toggleAllPaydayBtn').addEventListener('click', function () {
+          var cur = getPaydayState(ui.selectedMonth);
+          var targetVal = !allChecked;
+          items.forEach(function (it) { cur.checked[it.key] = targetVal; });
+          state.monthlyPayday[ui.selectedMonth] = cur;
+          saveState(state);
+          renderPayday();
+        });
+
+        el.querySelectorAll('[data-vault-edit]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var k = btn.getAttribute('data-vault-edit');
+            ui.editingVaultKey = ui.editingVaultKey === k ? null : k;
+            renderPayday();
+          });
+        });
+
+        el.querySelectorAll('[data-vault-save]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var k = btn.getAttribute('data-vault-save');
+            var inp = document.getElementById('vaultInput-' + k);
+            state.vaults[k].initialHKD = numOr(inp.value, 0, 0);
+            ui.editingVaultKey = null;
+            saveState(state);
+            renderPayday();
+            showToast('原有存款已更新');
+          });
+        });
+      }
+
+      function renderSettings() {
+        var el = document.getElementById('tab-settings');
+        var cfg = state.config;
+        var summary = computeBudgetSummary(cfg);
+        var invRate = cfg.exchangeRate > 0 ? (1 / cfg.exchangeRate).toFixed(2) : '0';
+        var hhLabel = getHouseholdLabel(cfg);
+
+        el.innerHTML =
+          '<form id="settingsForm">' +
+            '<div class="card">' +
+              '<div class="card-header">' +
+                '<h3 class="card-title">汇率与收入参数</h3>' +
+                '<span class="badge badge-teal num">1 RMB ≈ ' + invRate + ' HKD</span>' +
+              '</div>' +
+              '<div class="form-grid">' +
+                '<div class="field">' +
+                  '<label class="field-label" for="cfgRate"><span>汇率 (1 HKD = ? RMB)</span></label>' +
+                  '<input id="cfgRate" type="number" step="0.001" min="0.1" class="input-box num" value="' + cfg.exchangeRate + '" />' +
+                '</div>' +
+                '<div class="field">' +
+                  '<label class="field-label" for="cfgGross"><span>税前月薪 (HKD)</span></label>' +
+                  '<input id="cfgGross" type="number" step="10" min="0" class="input-box num" value="' + cfg.grossSalaryHKD + '" />' +
+                '</div>' +
+                '<div class="field">' +
+                  '<label class="field-label" for="cfgMpf"><span>MPF 扣款比例 (%)</span><span>≈ HK$ ' + fmtInt(summary.mpfHKD) + '</span></label>' +
+                  '<input id="cfgMpf" type="number" step="0.5" min="0" max="100" class="input-box num" value="' + cfg.mpfRatePercent + '" />' +
+                '</div>' +
+                '<div class="field">' +
+                  '<label class="field-label" for="cfgBonus"><span>默认季度奖金 (HKD)</span></label>' +
+                  '<input id="cfgBonus" type="number" step="100" min="0" class="input-box num" value="' + cfg.quarterlyBonusHKD + '" />' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="card">' +
+              '<div class="card-header">' +
+                '<h3 class="card-title">发薪固定分配（共同家用 &amp; 储蓄备税池）</h3>' +
+                '<span class="badge badge-neutral num">固定转出 HK$ ' + fmtInt(cfg.gfTransferHKD + summary.savingsPoolTotal) + '</span>' +
+              '</div>' +
+              '<div class="form-grid" style="margin-bottom:10px;">' +
+                '<div class="field">' +
+                  '<label class="field-label" for="cfgHouseholdLabel">固定转出账户名称（可自定义）</label>' +
+                  '<input id="cfgHouseholdLabel" type="text" maxlength="24" class="input-box" placeholder="如：家用/共同账户" value="' + escapeHtml(hhLabel) + '" />' +
+                '</div>' +
+                '<div class="field">' +
+                  '<label class="field-label" for="cfgGfTransfer">每月固定转出金额 (HKD)</label>' +
+                  '<input id="cfgGfTransfer" type="number" step="100" min="0" class="input-box num" value="' + cfg.gfTransferHKD + '" />' +
+                '</div>' +
+              '</div>' +
+              '<div class="form-grid">' +
+                '<div class="field"><label class="field-label" for="cfgEmFund">储蓄/备用金月存 (HKD，兼作医疗应急)</label><input id="cfgEmFund" type="number" step="50" min="0" class="input-box num" value="' + cfg.allocationsHKD.emergencyFund + '" /></div>' +
+                '<div class="field"><label class="field-label" for="cfgTaxRes">备税专户月留 (HKD)</label><input id="cfgTaxRes" type="number" step="50" min="0" class="input-box num" value="' + cfg.allocationsHKD.taxReserve + '" /></div>' +
+                '<div class="field"><label class="field-label" for="cfgEmTarget">备用金目标 (HKD)</label><input id="cfgEmTarget" type="number" min="0" class="input-box num" value="' + state.vaults.emergency.targetHKD + '" /></div>' +
+                '<div class="field"><label class="field-label" for="cfgTaxTarget">年度预估税额 (HKD)</label><input id="cfgTaxTarget" type="number" min="0" class="input-box num" value="' + state.vaults.tax.targetHKD + '" /></div>' +
+              '</div>' +
+              '<div class="alloc-tip num">储蓄 ' + fmtInt(cfg.allocationsHKD.emergencyFund) + ' + 备税 ' + fmtInt(cfg.allocationsHKD.taxReserve) + ' = 储蓄备税池 HK$ ' + fmtInt(summary.savingsPoolTotal) + '/月（含医疗应急）</div>' +
+            '</div>' +
+
+            '<div class="card">' +
+              '<div class="card-header">' +
+                '<h3 class="card-title">个人留用预算与旅游基金</h3>' +
+                '<span class="badge badge-ok num">个人池合计 HK$ ' + fmtInt(summary.personalBudgetTotal) + '</span>' +
+              '</div>' +
+              '<div class="form-grid">' +
+                '<div class="field">' +
+                  '<label class="field-label" for="cfgCommute">深港通勤月预算 (HKD)</label>' +
+                  '<input id="cfgCommute" type="number" step="50" min="0" class="input-box num" value="' + cfg.budgetsHKD.commute + '" />' +
+                '</div>' +
+                '<div class="field">' +
+                  '<label class="field-label" for="cfgFlex">个人零花预算 (HKD，不再细分)</label>' +
+                  '<input id="cfgFlex" type="number" step="50" min="0" class="input-box num" value="' + cfg.budgetsHKD.flex + '" />' +
+                '</div>' +
+                '<div class="field">' +
+                  '<label class="field-label" for="cfgTrv">旅游基金月留 (HKD)</label>' +
+                  '<input id="cfgTrv" type="number" step="50" min="0" class="input-box num" value="' + cfg.specialBudgetsHKD.travel + '" />' +
+                '</div>' +
+                '<div class="field">' +
+                  '<label class="field-label" for="cfgCarryMode">旅游基金跨月方式</label>' +
+                  '<select id="cfgCarryMode" class="input-box">' +
+                    '<option value="rollover" ' + (cfg.specialCarryMode === 'rollover' ? 'selected' : '') + '>结余滚存攒旅游钱 + 超支下月自动扣补</option>' +
+                    '<option value="deficit_only" ' + (cfg.specialCarryMode === 'deficit_only' ? 'selected' : '') + '>仅超支负数结转下月扣补</option>' +
+                  '</select>' +
+                '</div>' +
+                '<div class="field">' +
+                  '<label class="field-label" for="cfgHsrPrice">高铁套票单张价格 (RMB)</label>' +
+                  '<input id="cfgHsrPrice" type="number" step="10" min="0" class="input-box num" value="' + cfg.commuteConfig.hsrPackPriceRMB + '" />' +
+                '</div>' +
+                '<div class="field">' +
+                  '<label class="field-label" for="cfgHsrRides">套票包含次数 (次)</label>' +
+                  '<input id="cfgHsrRides" type="number" step="1" min="1" class="input-box num" value="' + cfg.commuteConfig.hsrPackRides + '" />' +
+                '</div>' +
+              '</div>' +
+              '<button type="submit" class="btn-primary" style="width:100%; margin-top:14px;">保存参数设置</button>' +
+            '</div>' +
+          '</form>' +
+
+          '<div class="card">' +
+            '<div class="card-header"><h3 class="card-title">数据备份与导出</h3></div>' +
+            '<div class="btn-row" style="margin-bottom:10px;">' +
+              '<button type="button" id="exportJsonBtn" class="btn-soft">导出 JSON 备份</button>' +
+              '<button type="button" id="viewBackupTextBtn" class="btn-outline">复制备份文本</button>' +
+              '<button type="button" id="exportCsvBtn" class="btn-outline">导出本月 CSV 账单</button>' +
+            '</div>' +
+            '<div class="divider"></div>' +
+            '<div class="field" style="margin-bottom:10px;">' +
+              '<label class="field-label" for="importFileInput">从 JSON 文件恢复</label>' +
+              '<input id="importFileInput" type="file" accept=".json,application/json" style="font-size:12px;" />' +
+            '</div>' +
+            '<div class="field" style="margin-bottom:10px;">' +
+              '<label class="field-label" for="importPasteArea">或粘贴备份 JSON 文本恢复</label>' +
+              '<textarea id="importPasteArea" class="textarea-box" placeholder="粘贴导出的 JSON 内容后点击下方恢复按钮"></textarea>' +
+            '</div>' +
+            '<div class="btn-row" style="justify-content:space-between;">' +
+              '<button type="button" id="importPasteBtn" class="btn-outline">从文本框恢复数据</button>' +
+              '<button type="button" id="resetDefaultBtn" class="btn-danger-soft">' + (ui.pendingResetSettings ? '再次点击确认归零' : '清空预算参数（归零）') + '</button>' +
+            '</div>' +
+          '</div>';
+
+        // Save Settings Form
+        document.getElementById('settingsForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          state.config.exchangeRate = numOr(document.getElementById('cfgRate').value, 0.85, 0.05);
+          state.config.grossSalaryHKD = numOr(document.getElementById('cfgGross').value, 0, 0);
+          state.config.mpfRatePercent = numOr(document.getElementById('cfgMpf').value, 5, 0);
+          state.config.quarterlyBonusHKD = numOr(document.getElementById('cfgBonus').value, 0, 0);
+
+          state.config.householdLabel = ((document.getElementById('cfgHouseholdLabel') && document.getElementById('cfgHouseholdLabel').value) || '').trim().slice(0, 24) || '家用/共同账户';
+          state.config.gfTransferHKD = numOr(document.getElementById('cfgGfTransfer').value, 0, 0);
+          state.config.allocationsHKD.emergencyFund = numOr(document.getElementById('cfgEmFund').value, 0, 0);
+          state.config.allocationsHKD.taxReserve = numOr(document.getElementById('cfgTaxRes').value, 0, 0);
+          state.vaults.emergency.targetHKD = numOr(document.getElementById('cfgEmTarget').value, 0, 0);
+          state.vaults.tax.targetHKD = numOr(document.getElementById('cfgTaxTarget').value, 0, 0);
+
+          state.config.budgetsHKD.commute = numOr(document.getElementById('cfgCommute').value, 0, 0);
+          state.config.budgetsHKD.flex = numOr(document.getElementById('cfgFlex').value, 0, 0);
+
+          state.config.specialBudgetsHKD = {
+            travel: numOr(document.getElementById('cfgTrv').value, 0, 0)
+          };
+          state.config.specialCarryMode = document.getElementById('cfgCarryMode').value === 'deficit_only' ? 'deficit_only' : 'rollover';
+
+          state.config.commuteConfig.hsrPackPriceRMB = numOr(document.getElementById('cfgHsrPrice').value, 0, 0);
+          state.config.commuteConfig.hsrPackRides = Math.max(1, Math.round(numOr(document.getElementById('cfgHsrRides').value, 20, 1)));
+
+          saveState(state);
+          renderAll();
+          showToast('参数已保存并实时生效');
+        });
+
+        // Backup & Export
+        document.getElementById('exportJsonBtn').addEventListener('click', function () {
+          var jsonStr = JSON.stringify(state, null, 2);
+          try {
+            var blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'dual-budget-backup-' + getTodayStr() + '.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            showToast('JSON 备份已开始下载');
+          } catch (e) {
+            openBackupTextModal(jsonStr);
+          }
+        });
+
+        document.getElementById('viewBackupTextBtn').addEventListener('click', function () {
+          openBackupTextModal(JSON.stringify(state, null, 2));
+        });
+
+        document.getElementById('exportCsvBtn').addEventListener('click', function () {
+          var txs = getMonthTransactions(ui.selectedMonth);
+          var rate = state.config.exchangeRate;
+          var rows = [['日期', '分类', '付款人', '原币种', '原金额', '折合港币(HKD)', '备注']];
+          txs.forEach(function (tx) {
+            var meta = CAT_META[tx.category] || CAT_META.flex;
+            var origCurr = tx.currency === 'COMBO' ? 'RMB+HKD' : tx.currency;
+            var origAmt = tx.currency === 'COMBO' ? ('RMB ' + tx.amountRMB + ' + HKD ' + tx.amountHKD) : tx.amount;
+            var payerText = tx.category === 'dining' ? (tx.payer === 'gf' ? '共同/伴侣' : '我') : '-';
+            rows.push([
+              tx.date,
+              meta.label,
+              payerText,
+              origCurr,
+              origAmt,
+              txToHKD(tx, rate).toFixed(2),
+              (tx.note || '').replace(/"/g, '""')
+            ]);
+          });
+          var csvContent = '\uFEFF' + rows.map(function (r) {
+            return r.map(function (cell) { return '"' + String(cell) + '"'; }).join(',');
+          }).join('\n');
+
+          try {
+            var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'dual-budget-ledger-' + ui.selectedMonth + '.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            showToast('本月 CSV 账单已导出');
+          } catch (e) {
+            openBackupTextModal(csvContent);
+          }
+        });
+
+        document.getElementById('importFileInput').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            restoreFromJsonString(ev.target.result);
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById('importPasteBtn').addEventListener('click', function () {
+          var txt = document.getElementById('importPasteArea').value.trim();
+          if (!txt) {
+            showToast('请先粘贴 JSON 备份内容');
+            return;
+          }
+          restoreFromJsonString(txt);
+        });
+
+        document.getElementById('resetDefaultBtn').addEventListener('click', function () {
+          if (!ui.pendingResetSettings) {
+            ui.pendingResetSettings = true;
+            renderSettings();
+            setTimeout(function () {
+              if (ui.pendingResetSettings) {
+                ui.pendingResetSettings = false;
+                renderSettings();
+              }
+            }, 3500);
+            return;
+          }
+          var snapshot = JSON.stringify(state);
+          var def = createDefaultState();
+          // Preserve existing transactions and initial vault deposits, reset config and targets to 0
+          state.config = def.config;
+          state.vaults.emergency.targetHKD = 0;
+          state.vaults.tax.targetHKD = 0;
+          ui.pendingResetSettings = false;
+          saveState(state);
+          renderAll();
+          showToast('已将预算参数归零（流水与存款保留）', function () {
+            state = normalizeState(JSON.parse(snapshot));
+            saveState(state);
+            renderAll();
+          });
+        });
+      }
+
+      function restoreFromJsonString(str) {
+        try {
+          var parsed = JSON.parse(str);
+          if (!parsed || typeof parsed !== 'object' || !parsed.config) {
+            showToast('JSON 格式不符合账本备份结构');
+            return;
+          }
+          var snapshot = JSON.stringify(state);
+          state = normalizeState(parsed);
+          saveState(state);
+          renderAll();
+          showToast('数据已成功恢复', function () {
+            state = normalizeState(JSON.parse(snapshot));
+            saveState(state);
+            renderAll();
+          });
+        } catch (err) {
+          showToast('JSON 解析失败，请检查内容是否完整');
+        }
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderTabs();
+        if (ui.activeTab === 'dashboard') renderDashboard();
+        if (ui.activeTab === 'ledger') renderLedger();
+        if (ui.activeTab === 'payday') renderPayday();
+        if (ui.activeTab === 'settings') renderSettings();
+      }
+
+      // Quick Entry Modal Logic
+      var entryModal = document.getElementById('entryModal');
+      var entryAmountInput = document.getElementById('entryAmount');
+      var entryNoteInput = document.getElementById('entryNote');
+      var entryDateInput = document.getElementById('entryDate');
+
+      function updateEntryConvHint() {
+        var val = parseFloat(entryAmountInput.value);
+        var hint = document.getElementById('entryConvHint');
+        var rate = state.config.exchangeRate;
+        if (!val || val <= 0) {
+          hint.textContent = '1 HKD = ' + fmtDec(rate) + ' RMB · 输入金额自动折算';
+          return;
+        }
+        if (ui.entry.currency === 'RMB') {
+          hint.textContent = '按汇率 ' + fmtDec(rate) + ' 折合 ≈ HK$ ' + fmtDec(val / rate);
+        } else {
+          hint.textContent = '按汇率 ' + fmtDec(rate) + ' 折合 ≈ ¥ ' + fmtDec(val * rate) + ' RMB';
+        }
+      }
+
+      function renderEntryQuickChips() {
+        var meta = CAT_META[ui.entry.category] || CAT_META.flex;
+        var chipsWrap = document.getElementById('entryQuickChips');
+        chipsWrap.innerHTML = meta.chips.map(function (c) {
+          return '<button type="button" class="quick-chip" data-chip-text="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>';
+        }).join('');
+
+        chipsWrap.querySelectorAll('.quick-chip').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var text = btn.getAttribute('data-chip-text');
+            if (text === '购买高铁套票') {
+              entryNoteInput.value = '购买高铁' + state.config.commuteConfig.hsrPackRides + '次套票';
+              if (!entryAmountInput.value && state.config.commuteConfig.hsrPackPriceRMB > 0) {
+                entryAmountInput.value = state.config.commuteConfig.hsrPackPriceRMB;
+              } else if (!entryAmountInput.value) {
+                entryAmountInput.focus();
+              }
+              setEntryCurrency('RMB');
+              updateEntryConvHint();
+            } else if (ui.entry.category === 'commute') {
+              entryNoteInput.value = '晚间通勤 · ' + text;
+              if (!entryAmountInput.value) {
+                entryAmountInput.focus();
+              }
+            } else {
+              entryNoteInput.value = text;
+            }
+          });
+        });
+
+        document.getElementById('entryPayerWrap').classList.add('hidden');
+      }
+
+      function setEntryCurrency(cur) {
+        ui.entry.currency = cur;
+        document.querySelectorAll('#entryForm [data-currency]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-currency') === cur);
+        });
+        updateEntryConvHint();
+      }
+
+      function openEntryModal(presetOpts) {
+        var opts = (presetOpts && typeof presetOpts === 'object' && !presetOpts.target) ? presetOpts : {};
+        entryAmountInput.value = '';
+        entryNoteInput.value = '';
+        entryDateInput.value = getDefaultDateForSelectedMonth();
+        if (opts.category && ['flex', 'commute', 'travel', 'extra'].indexOf(opts.category) !== -1) {
+          ui.entry.category = opts.category;
+        } else if (['flex', 'commute', 'travel', 'extra'].indexOf(ui.entry.category) === -1) {
+          ui.entry.category = 'flex';
+        }
+        document.querySelectorAll('#entryCatGrid [data-cat]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-cat') === ui.entry.category);
+        });
+        document.getElementById('entryModalTitle').textContent = opts.modalTitle || (ui.entry.category === 'commute' ? '记晚间通勤（自填金额与交通方式）' : '记一笔消费');
+        entryNoteInput.placeholder = opts.notePlaceholder || (ui.entry.category === 'commute' ? '输入交通方式，或点上方标签' : '如：买衣服 / 咖啡 / 备注');
+        setEntryCurrency('HKD');
+        renderEntryQuickChips();
+        entryModal.classList.add('open');
+        setTimeout(function () { entryAmountInput.focus(); }, 60);
+      }
+
+      function closeEntryModal() {
+        entryModal.classList.remove('open');
+      }
+
+      document.getElementById('openAddModalBtn').addEventListener('click', function () { openEntryModal(); });
+      document.getElementById('closeEntryModalBtn').addEventListener('click', closeEntryModal);
+      entryModal.addEventListener('click', function (e) {
+        if (e.target === entryModal) closeEntryModal();
+      });
+
+      entryAmountInput.addEventListener('input', updateEntryConvHint);
+
+      document.querySelectorAll('#entryForm [data-currency]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setEntryCurrency(btn.getAttribute('data-currency'));
+        });
+      });
+
+      document.querySelectorAll('#entryCatGrid [data-cat]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          ui.entry.category = btn.getAttribute('data-cat');
+          document.querySelectorAll('#entryCatGrid [data-cat]').forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-cat') === ui.entry.category);
+          });
+          document.getElementById('entryModalTitle').textContent = ui.entry.category === 'commute' ? '记晚间通勤（自填金额与交通方式）' : '记一笔消费';
+          entryNoteInput.placeholder = ui.entry.category === 'commute' ? '输入交通方式，或点上方标签' : '如：买衣服 / 咖啡 / 备注';
+          renderEntryQuickChips();
+        });
+      });
+
+      document.querySelectorAll('#entryPayerWrap [data-payer]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          ui.entry.payer = btn.getAttribute('data-payer');
+          document.querySelectorAll('#entryPayerWrap [data-payer]').forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-payer') === ui.entry.payer);
+          });
+        });
+      });
+
+      document.getElementById('entryForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var amt = parseFloat(entryAmountInput.value);
+        if (!amt || amt <= 0) {
+          showToast('请输入有效金额');
+          return;
+        }
+        var dateVal = entryDateInput.value || getDefaultDateForSelectedMonth();
+        var tx = {
+          id: uid(),
+          date: dateVal,
+          category: ui.entry.category,
+          currency: ui.entry.currency,
+          amount: Math.round(amt * 100) / 100,
+          note: entryNoteInput.value.trim() || (CAT_META[ui.entry.category] || CAT_META.flex).label,
+          payer: 'me',
+          createdAt: Date.now()
+        };
+
+        state.transactions.unshift(tx);
+        var txMonth = dateVal.slice(0, 7);
+        if (txMonth && txMonth.length === 7) {
+          ui.selectedMonth = txMonth;
+        }
+        saveState(state);
+        closeEntryModal();
+        renderAll();
+        var hkdEq = txToHKD(tx, state.config.exchangeRate);
+        showToast('已记录：' + tx.note + '（折合 HK$ ' + fmtDec(hkdEq) + '）');
+      });
+
+      // Backup Modal Logic
+      var backupModal = document.getElementById('backupTextModal');
+      function openBackupTextModal(text) {
+        document.getElementById('backupTextarea').value = text;
+        backupModal.classList.add('open');
+      }
+      document.getElementById('closeBackupModalBtn').addEventListener('click', function () {
+        backupModal.classList.remove('open');
+      });
+      backupModal.addEventListener('click', function (e) {
+        if (e.target === backupModal) backupModal.classList.remove('open');
+      });
+      document.getElementById('copyBackupModalBtn').addEventListener('click', function () {
+        var area = document.getElementById('backupTextarea');
+        area.select();
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(area.value).then(function () {
+              showToast('已复制到剪贴板');
+            }, function () {
+              document.execCommand('copy');
+              showToast('已复制到剪贴板');
+            });
+          } else {
+            document.execCommand('copy');
+            showToast('已复制到剪贴板');
+          }
+        } catch (err) {
+          showToast('请手动全选复制上方文本');
+        }
+      });
+
+      // Global Navigation & Month Events
+      document.querySelectorAll('.nav-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          ui.activeTab = btn.getAttribute('data-tab');
+          ui.pendingDeleteId = null;
+          ui.pendingResetSettings = false;
+          renderAll();
+        });
+      });
+
+      document.getElementById('prevMonthBtn').addEventListener('click', function () {
+        ui.selectedMonth = shiftMonth(ui.selectedMonth, -1);
+        renderAll();
+      });
+
+      document.getElementById('nextMonthBtn').addEventListener('click', function () {
+        ui.selectedMonth = shiftMonth(ui.selectedMonth, 1);
+        renderAll();
+      });
+
+      document.getElementById('ratePillBtn').addEventListener('click', function () {
+        ui.activeTab = 'settings';
+        renderAll();
+        setTimeout(function () {
+          var r = document.getElementById('cfgRate');
+          if (r) r.focus();
+        }, 60);
+      });
+
+      // Initial Boot
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
